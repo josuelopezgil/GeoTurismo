@@ -1,0 +1,177 @@
+{
+  "es": {
+    "title": "Guía de GeoTurismo", "close": "Cerrar ayuda", "tabsLabel": "Secciones de ayuda", "brand": "Descubre · Explora · Conoce Colombia", "location": "GeoTurismo · Colombia",
+    "tabs": [
+      { "id": "que-es", "label": "Qué es", "icon": "🌎", "intro": "¿Te gusta descubrir lugares? GeoTurismo convierte el mapa en un juego para conocer Colombia: mira, explora, ubica y descubre las historias de cada región.", "blocks": [
+        { "title": "Juega para conocer", "text": "Cada reto te invita a observar con atención, poner a prueba tu orientación y aprender algo nuevo del territorio. Puedes jugar por curiosidad o buscar el mejor puntaje." },
+        { "title": "Descubre lo que hay cerca", "text": "Los lugares pueden revelar atractivos turísticos, cultura, gastronomía, comercios y servicios locales. Así, una respuesta correcta puede ser el comienzo de una nueva visita." },
+        { "title": "Colombia es el destino; el Quindío, el piloto", "text": "GeoTurismo está pensado para toda Colombia. Empezamos en el Quindío, con información creada junto a creadores de contenido de la región y fotografías que alimentarán la base de datos." }
+      ], "note": "¡Mira con curiosidad! Cada foto puede esconder una pista sobre el paisaje, el municipio o la vida local. Más adelante, otras regiones podrían sumarse a la experiencia." },
+      { "id": "modalidades", "label": "Modalidades", "icon": "🧭", "intro": "¿Vienes a pasear, resolver pistas o demostrar que conoces cada rincón? Escoge tu estilo: el territorio tiene un reto para ti.", "blocks": [
+        { "title": "🚶 Viajero · Descubre el Quindío", "text": "Pasea, aprende y déjate sorprender. Las pistas te presentan atractivos, paisajes y sitios representativos. Si quieres, activa las miniaturas de fotos para guiarte." },
+        { "title": "🔎 Explorador · Encuentra el lugar", "text": "Observa cada detalle: una montaña, una calle, una fachada… Usa la foto y las pistas visuales o contextuales para descubrir dónde está." },
+        { "title": "⭐ Experto · Ubica el destino", "text": "Demuestra cuánto conoces el territorio posicionando destinos en el mapa. Elige: Nivel 1, nombre y foto; Nivel 2, solo foto; Nivel 3, una colección de destinos." },
+        { "title": "🤝 Anfitrión · Próximamente", "text": "Una modalidad futura para descubrir y compartir experiencias locales de gastronomía, cultura, comercio y servicios." }
+      ], "note": "Cada modalidad tiene su estilo y sus reglas de puntuación. ¡Elige la que más se parece a ti!" },
+      { "id": "como-jugar", "label": "Así se juega", "icon": "🎮", "intro": "Una foto, un mapa y una pregunta: ¿dónde crees que es? Sigue estos pasos y convierte tu intuición en una gran exploración.", "blocks": [
+        { "title": "1 · Escoge tu aventura", "text": "Elige modalidad e idioma. Así sabrás qué tipo de desafío te espera." },
+        { "title": "2 · Mira como detective", "text": "Busca pistas en la foto y lee la información del reto. En Viajero puedes activar miniaturas de fotografías para orientarte." },
+        { "title": "3 · Marca tu apuesta", "text": "Explora el mapa. Cuando encuentres el sitio que parece correcto, tócalo o haz clic para marcar tu respuesta." },
+        { "title": "4 · Mide qué tan cerca estuviste", "text": "Compara tu punto con la ubicación correcta y descubre la distancia y los puntos. Verde: menos de 300 m. Naranja: de 300 a 1.000 m. Rojo: más de 1.000 m; a esa distancia no sumas puntos por precisión." },
+        { "title": "5 · Suma y sigue", "text": "Tu puntaje crece con cada reto. Después de ver la respuesta, decide si quieres probar otra ubicación o terminar y revisar tus puntos y aciertos." },
+        { "title": "6 · Convierte el reto en un plan", "text": "Si hay una ficha disponible, descubre más sobre el sitio. Usa «Cómo llegar» para iniciar una ruta hacia sus coordenadas." }
+      ], "note": "¡Cada segundo cuenta! El tiempo también influye en el puntaje, según las reglas de la modalidad." },
+      { "id": "clasificaciones", "label": "Clasificaciones", "icon": "🏆", "intro": "¿Subiste tu mejor puntaje? Las clasificaciones te ayudan a ver tu avance y compararlo con otros jugadores en desafíos del mismo estilo.", "blocks": [
+        { "title": "Compite en tu modalidad", "text": "Viajero, Explorador y Experto tienen tablas separadas. Así comparas tus resultados con personas que enfrentan el mismo tipo de reto." },
+        { "title": "Mira tu lugar en el ranking", "text": "La propuesta contempla un Top 20 y clasificaciones mensuales e históricas. ¡Vuelve a jugar y busca superar tu marca!" },
+        { "title": "Tu partida, a tu manera", "text": "Puedes jugar como invitado y ver tu resultado. Si quieres guardar tu historial y vincular tus resultados a una cuenta, regístrate o inicia sesión al terminar." }
+      ], "note": "Las tablas y periodos aparecen a medida que estén disponibles en la plataforma." },
+      { "id": "tecnologia", "label": "Tecnología y alcance", "icon": "✨", "intro": "Mapas, datos del territorio e historias visuales se conectan para ayudarte a explorar y conocer mejor cada lugar.", "blocks": [
+        { "title": "🌐 Para distintas pantallas", "text": "La aplicación web usa React y un mapa interactivo MapLibre. La interfaz se adapta a móviles y computadoras." },
+        { "title": "📍 Lugares ubicados con precisión", "text": "La arquitectura contempla PostgreSQL y PostGIS para organizar destinos y datos geográficos. Las coordenadas permiten calcular qué tan cerca estuvo tu respuesta." },
+        { "title": "📸 Más que un punto en el mapa", "text": "El alcance reúne regiones, atractivos, establecimientos, fotografías y contenido turístico, cultural y comercial. En el piloto del Quindío, creadores locales y nuevas fotografías aportarán información para descubrir sus lugares." },
+        { "title": "🪶 Una Colombia que puede crecer", "text": "El Quindío es el inicio. A futuro, un entorno colaborativo podría sumar contenidos de otras regiones. La modalidad Anfitrión también forma parte de la evolución prevista." }
+      ], "note": "La arquitectura describe la base y el crecimiento previsto; no significa que todos los servicios estén disponibles todavía." }
+    ]
+  },
+  "en": {
+    "title": "GeoTurismo Guide", "close": "Close help", "tabsLabel": "Help sections", "brand": "Discover · Explore · Experience Colombia", "location": "GeoTurismo · Colombia",
+    "tabs": [
+      { "id": "que-es", "label": "About", "icon": "🌎", "intro": "Like discovering new places? GeoTurismo turns the map into a game to get to know Colombia: look, explore, locate places, and uncover each region’s stories.", "blocks": [
+        { "title": "Play and learn", "text": "Each challenge invites you to look closely, test your sense of direction, and learn something new about the land. Play for fun or aim for a top score." },
+        { "title": "Discover what is nearby", "text": "Places can reveal attractions, culture, food, local businesses, and services. A correct answer may be the start of your next visit." },
+        { "title": "Colombia is the destination; Quindío is the pilot", "text": "GeoTurismo is designed for all of Colombia. We are starting in Quindío with local creators and photographs to build the content catalog." }
+      ], "note": "Look with curiosity! Every photo may hide a clue about the landscape, town, or local life. Other regions may join in the future." },
+      { "id": "modalidades", "label": "Game modes", "icon": "🧭", "intro": "Here to sightsee, solve clues, or prove you know the region? Pick your style: there is a challenge for you.", "blocks": [
+        { "title": "🚶 Traveler · Discover Quindío", "text": "Explore, learn, and be surprised. Clues introduce attractions, landscapes, and iconic places. Turn on photo thumbnails if you want extra guidance." },
+        { "title": "🔎 Explorer · Find the place", "text": "Look for details in a mountain, street, or building. Use the photo and visual or contextual clues to figure out where it is." },
+        { "title": "⭐ Expert · Locate the destination", "text": "Show what you know by placing destinations on the map. Choose Level 1: name and photo; Level 2: photo only; or Level 3: a destination collection." },
+        { "title": "🤝 Host · Coming later", "text": "A future mode for discovering and sharing local food, culture, businesses, and services." }
+      ], "note": "Each mode has its own style and scoring rules. Choose the one that feels right for you!" },
+      { "id": "como-jugar", "label": "How to play", "icon": "🎮", "intro": "A photo, a map, and one question: where do you think it is? Follow these steps and turn your intuition into an exploration.", "blocks": [
+        { "title": "1 · Choose your adventure", "text": "Select a mode and language to see what kind of challenge is waiting for you." },
+        { "title": "2 · Look like a detective", "text": "Search the photo for clues and read the challenge details. In Traveler mode, you can turn on photo thumbnails for guidance." },
+        { "title": "3 · Place your guess", "text": "Explore the map. Tap or click the place that seems right to mark your answer." },
+        { "title": "4 · See how close you were", "text": "Compare your point with the correct location to see the distance and score. Green: under 300 m. Orange: 300–1,000 m. Red: over 1,000 m; no precision points are earned at that distance." },
+        { "title": "5 · Score and keep going", "text": "Your score grows with every challenge. After seeing the answer, choose another location or finish and review your points and correct answers." },
+        { "title": "6 · Turn the challenge into a trip", "text": "If a place profile is available, learn more about it. Use “How to get there” to start a route to its coordinates." }
+      ], "note": "Every second counts! Response time also affects your score according to the mode’s rules." },
+      { "id": "clasificaciones", "label": "Leaderboards", "icon": "🏆", "intro": "Beat your best score? Leaderboards help you track your progress and compare results with players taking on the same kind of challenge.", "blocks": [
+        { "title": "Compete in your mode", "text": "Traveler, Explorer, and Expert have separate tables so you can compare results with players facing the same kind of challenge." },
+        { "title": "Check your ranking", "text": "The plan includes a Top 20 and monthly and all-time leaderboards. Play again and try to beat your record!" },
+        { "title": "Play your way", "text": "You can play as a guest and see your result. To save your history to an account, sign up or log in when you finish." }
+      ], "note": "Tables and time periods will appear as they become available." },
+      { "id": "tecnologia", "label": "Technology & scope", "icon": "✨", "intro": "Maps, geographic data, and visual stories come together to help you explore and learn about each place.", "blocks": [
+        { "title": "🌐 Made for different screens", "text": "The web app uses React and an interactive MapLibre map. The interface adapts to phones and computers." },
+        { "title": "📍 Precisely located places", "text": "The planned architecture uses PostgreSQL and PostGIS to organize destinations and geographic data. Coordinates let the game measure how close your answer was." },
+        { "title": "📸 More than a map point", "text": "The catalog brings together regions, attractions, businesses, photos, and tourism, cultural, and commercial content. Local creators and new photos will help build the Quindío pilot." },
+        { "title": "🪶 A platform that can grow across Colombia", "text": "Quindío is the starting point. A future collaborative environment could bring in content from other regions. Host mode is also part of the planned evolution." }
+      ], "note": "The architecture describes the planned foundation and growth; it does not mean every service is available yet." }
+    ]
+  },
+  "fr": {
+    "title": "Guide GeoTurismo", "close": "Fermer l’aide", "tabsLabel": "Rubriques d’aide", "brand": "Découvrez · Explorez · Connaissez la Colombie", "location": "GeoTurismo · Colombie",
+    "tabs": [
+      { "id": "que-es", "label": "À propos", "icon": "🌎", "intro": "Vous aimez découvrir de nouveaux lieux ? GeoTurismo transforme la carte en jeu pour connaître la Colombie : observez, explorez, localisez et découvrez les histoires de chaque région.", "blocks": [
+        { "title": "Jouer pour apprendre", "text": "Chaque défi vous invite à observer attentivement, tester votre sens de l’orientation et apprendre quelque chose sur le territoire. Jouez par curiosité ou visez le meilleur score." },
+        { "title": "Découvrez les environs", "text": "Les lieux révèlent des attractions, la culture, la gastronomie, des commerces et des services locaux. Une bonne réponse peut donner envie de visiter." },
+        { "title": "La Colombie est la destination ; le Quindío, le pilote", "text": "GeoTurismo est conçu pour toute la Colombie. Nous commençons dans le Quindío avec des créateurs locaux et des photos pour enrichir le catalogue." }
+      ], "note": "Observez avec curiosité ! Chaque photo peut cacher un indice sur le paysage, la commune ou la vie locale. D’autres régions pourront rejoindre l’expérience." },
+      { "id": "modalidades", "label": "Modes de jeu", "icon": "🧭", "intro": "Vous voulez visiter, résoudre des indices ou montrer que vous connaissez la région ? Choisissez votre style : un défi vous attend.", "blocks": [
+        { "title": "🚶 Voyageur · Découvrez le Quindío", "text": "Explorez, apprenez et laissez-vous surprendre. Les indices présentent des attractions, des paysages et des lieux emblématiques. Activez les miniatures pour vous guider." },
+        { "title": "🔎 Explorateur · Trouvez le lieu", "text": "Observez les détails d’une montagne, d’une rue ou d’une façade. Utilisez la photo et les indices visuels ou contextuels pour trouver le lieu." },
+        { "title": "⭐ Expert · Localisez la destination", "text": "Montrez votre connaissance en plaçant des destinations sur la carte. Niveau 1 : nom et photo ; niveau 2 : photo seule ; niveau 3 : collection de destinations." },
+        { "title": "🤝 Hôte · Bientôt", "text": "Un futur mode pour découvrir et partager la gastronomie, la culture, les commerces et les services locaux." }
+      ], "note": "Chaque mode a son style et ses règles de score. Choisissez celui qui vous ressemble !" },
+      { "id": "como-jugar", "label": "Comment jouer", "icon": "🎮", "intro": "Une photo, une carte et une question : où se trouve ce lieu ? Suivez ces étapes et transformez votre intuition en exploration.", "blocks": [
+        { "title": "1 · Choisissez votre aventure", "text": "Choisissez un mode et une langue pour découvrir le défi qui vous attend." },
+        { "title": "2 · Observez en détective", "text": "Cherchez des indices sur la photo et lisez les informations du défi. En mode Voyageur, activez les miniatures pour vous orienter." },
+        { "title": "3 · Placez votre réponse", "text": "Explorez la carte. Touchez ou cliquez sur le lieu qui vous semble correct." },
+        { "title": "4 · Évaluez votre précision", "text": "Comparez votre point au lieu exact pour voir la distance et le score. Vert : moins de 300 m. Orange : de 300 à 1 000 m. Rouge : plus de 1 000 m ; aucun point de précision à cette distance." },
+        { "title": "5 · Marquez des points et continuez", "text": "Votre score augmente à chaque défi. Après la réponse, choisissez un autre lieu ou terminez pour consulter vos points et vos bonnes réponses." },
+        { "title": "6 · Transformez le défi en visite", "text": "Si une fiche est disponible, découvrez le lieu. Utilisez « Itinéraire » pour lancer un trajet vers ses coordonnées." }
+      ], "note": "Chaque seconde compte ! Le temps de réponse influence aussi le score selon les règles du mode." },
+      { "id": "clasificaciones", "label": "Classements", "icon": "🏆", "intro": "Vous avez battu votre record ? Les classements vous aident à suivre votre progression et à comparer vos résultats avec ceux des joueurs du même mode.", "blocks": [
+        { "title": "Concourez dans votre mode", "text": "Voyageur, Explorateur et Expert ont des tableaux séparés pour comparer des défis similaires." },
+        { "title": "Consultez votre rang", "text": "Le projet prévoit un Top 20 ainsi que des classements mensuels et historiques. Rejouez pour battre votre record !" },
+        { "title": "Jouez à votre façon", "text": "Vous pouvez jouer en invité et consulter votre résultat. Pour conserver votre historique, créez un compte ou connectez-vous à la fin." }
+      ], "note": "Les tableaux et périodes apparaîtront au fur et à mesure de leur disponibilité." },
+      { "id": "tecnologia", "label": "Technologie et portée", "icon": "✨", "intro": "Cartes, données géographiques et récits visuels se rejoignent pour vous aider à explorer et mieux connaître chaque lieu.", "blocks": [
+        { "title": "🌐 Pour tous les écrans", "text": "L’application web utilise React et une carte interactive MapLibre. L’interface s’adapte aux téléphones et aux ordinateurs." },
+        { "title": "📍 Des lieux localisés avec précision", "text": "L’architecture prévue utilise PostgreSQL et PostGIS pour organiser les destinations et les données géographiques. Les coordonnées mesurent la précision de votre réponse." },
+        { "title": "📸 Plus qu’un point sur la carte", "text": "Le catalogue rassemble régions, attractions, commerces, photos et contenus touristiques, culturels et commerciaux. Les créateurs locaux et les photos enrichiront le pilote du Quindío." },
+        { "title": "🪶 Une Colombie qui peut s’étendre", "text": "Le Quindío est le point de départ. Un espace collaboratif pourrait ensuite accueillir du contenu d’autres régions. Le mode Hôte fait aussi partie de l’évolution prévue." }
+      ], "note": "L’architecture décrit les bases et l’évolution prévue ; tous les services ne sont pas encore disponibles." }
+    ]
+  },
+  "pt": {
+    "title": "Guia GeoTurismo", "close": "Fechar ajuda", "tabsLabel": "Seções de ajuda", "brand": "Descubra · Explore · Conheça a Colômbia", "location": "GeoTurismo · Colômbia",
+    "tabs": [
+      { "id": "que-es", "label": "Sobre", "icon": "🌎", "intro": "Gosta de descobrir lugares? GeoTurismo transforma o mapa em um jogo para conhecer a Colômbia: observe, explore, localize e descubra as histórias de cada região.", "blocks": [
+        { "title": "Jogue para aprender", "text": "Cada desafio convida você a observar com atenção, testar sua orientação e aprender algo novo sobre o território. Jogue por curiosidade ou busque a maior pontuação." },
+        { "title": "Descubra o que há por perto", "text": "Os lugares revelam atrações, cultura, gastronomia, comércio e serviços locais. Uma resposta certa pode ser o começo de uma visita." },
+        { "title": "A Colômbia é o destino; Quindío, o piloto", "text": "GeoTurismo foi pensado para toda a Colômbia. Começamos em Quindío com criadores locais e fotografias para formar o catálogo." }
+      ], "note": "Olhe com curiosidade! Cada foto pode esconder uma pista sobre a paisagem, o município ou a vida local. Outras regiões poderão participar no futuro." },
+      { "id": "modalidades", "label": "Modalidades", "icon": "🧭", "intro": "Veio passear, resolver pistas ou mostrar que conhece a região? Escolha seu estilo: há um desafio esperando por você.", "blocks": [
+        { "title": "🚶 Viajante · Descubra Quindío", "text": "Explore, aprenda e surpreenda-se. As pistas apresentam atrações, paisagens e lugares representativos. Ative as miniaturas para se orientar." },
+        { "title": "🔎 Explorador · Encontre o lugar", "text": "Observe os detalhes de uma montanha, rua ou fachada. Use a foto e as pistas visuais ou contextuais para descobrir onde fica." },
+        { "title": "⭐ Especialista · Localize o destino", "text": "Mostre seu conhecimento posicionando destinos no mapa. Nível 1: nome e foto; nível 2: somente foto; nível 3: coleção de destinos." },
+        { "title": "🤝 Anfitrião · Em breve", "text": "Uma modalidade futura para descobrir e compartilhar gastronomia, cultura, comércio e serviços locais." }
+      ], "note": "Cada modalidade tem seu estilo e suas regras de pontuação. Escolha a que combina com você!" },
+      { "id": "como-jugar", "label": "Como jogar", "icon": "🎮", "intro": "Uma foto, um mapa e uma pergunta: onde você acha que fica? Siga estes passos e transforme sua intuição em exploração.", "blocks": [
+        { "title": "1 · Escolha sua aventura", "text": "Escolha uma modalidade e um idioma para saber qual desafio espera por você." },
+        { "title": "2 · Observe como detetive", "text": "Procure pistas na foto e leia os detalhes do desafio. No Viajante, você pode ativar miniaturas para se orientar." },
+        { "title": "3 · Marque seu palpite", "text": "Explore o mapa. Toque ou clique no lugar que parece correto para marcar sua resposta." },
+        { "title": "4 · Veja quão perto chegou", "text": "Compare seu ponto com a localização correta para ver a distância e a pontuação. Verde: menos de 300 m. Laranja: de 300 a 1.000 m. Vermelho: mais de 1.000 m; sem pontos de precisão nessa distância." },
+        { "title": "5 · Some pontos e continue", "text": "Sua pontuação cresce a cada desafio. Depois de ver a resposta, escolha outro lugar ou termine para revisar seus pontos e acertos." },
+        { "title": "6 · Transforme o desafio em passeio", "text": "Se houver uma ficha, conheça melhor o lugar. Use “Como chegar” para iniciar uma rota até as coordenadas." }
+      ], "note": "Cada segundo conta! O tempo de resposta também influencia a pontuação conforme as regras da modalidade." },
+      { "id": "clasificaciones", "label": "Classificações", "icon": "🏆", "intro": "Bateu seu melhor resultado? As classificações ajudam a acompanhar seu progresso e comparar resultados com jogadores do mesmo desafio.", "blocks": [
+        { "title": "Compita na sua modalidade", "text": "Viajante, Explorador e Especialista têm tabelas separadas para comparar desafios semelhantes." },
+        { "title": "Confira sua posição", "text": "A proposta inclui Top 20 e classificações mensais e históricas. Jogue novamente para superar sua marca!" },
+        { "title": "Jogue do seu jeito", "text": "Você pode jogar como visitante e ver seu resultado. Para salvar seu histórico, crie uma conta ou entre ao terminar." }
+      ], "note": "As tabelas e os períodos serão exibidos conforme ficarem disponíveis." },
+      { "id": "tecnologia", "label": "Tecnologia e alcance", "icon": "✨", "intro": "Mapas, dados geográficos e histórias visuais se conectam para ajudar você a explorar e conhecer cada lugar.", "blocks": [
+        { "title": "🌐 Para diferentes telas", "text": "O aplicativo web usa React e o mapa interativo MapLibre. A interface se adapta a celulares e computadores." },
+        { "title": "📍 Lugares georreferenciados", "text": "A arquitetura prevista usa PostgreSQL e PostGIS para organizar destinos e dados geográficos. As coordenadas medem a precisão da resposta." },
+        { "title": "📸 Mais que um ponto no mapa", "text": "O catálogo reúne regiões, atrações, estabelecimentos, fotos e conteúdo turístico, cultural e comercial. Criadores locais e novas fotos vão alimentar o piloto de Quindío." },
+        { "title": "🪶 Uma Colômbia que pode crescer", "text": "Quindío é o começo. Um ambiente colaborativo poderá receber conteúdos de outras regiões. A modalidade Anfitrião também faz parte da evolução planejada." }
+      ], "note": "A arquitetura descreve a base e o crescimento previsto; isso não significa que todos os serviços já estejam disponíveis." }
+    ]
+  },
+  "it": {
+    "title": "Guida GeoTurismo", "close": "Chiudi la guida", "tabsLabel": "Sezioni della guida", "brand": "Scopri · Esplora · Conosci la Colombia", "location": "GeoTurismo · Colombia",
+    "tabs": [
+      { "id": "que-es", "label": "Informazioni", "icon": "🌎", "intro": "Ti piace scoprire nuovi luoghi? GeoTurismo trasforma la mappa in un gioco per conoscere la Colombia: osserva, esplora, individua e scopri le storie di ogni regione.", "blocks": [
+        { "title": "Gioca per imparare", "text": "Ogni sfida ti invita a osservare con attenzione, mettere alla prova il tuo senso dell’orientamento e imparare qualcosa sul territorio. Gioca per curiosità o punta al record." },
+        { "title": "Scopri cosa c’è nei dintorni", "text": "I luoghi raccontano attrazioni, cultura, gastronomia, negozi e servizi locali. Una risposta giusta può essere l’inizio di una visita." },
+        { "title": "La Colombia è la destinazione; Quindío è il progetto pilota", "text": "GeoTurismo è pensato per tutta la Colombia. Iniziamo a Quindío con creatori locali e fotografie per costruire il catalogo." }
+      ], "note": "Osserva con curiosità! Ogni foto può nascondere un indizio sul paesaggio, sul comune o sulla vita locale. In futuro potranno partecipare altre regioni." },
+      { "id": "modalidades", "label": "Modalità", "icon": "🧭", "intro": "Vuoi visitare, risolvere indizi o dimostrare di conoscere la regione? Scegli il tuo stile: c’è una sfida per te.", "blocks": [
+        { "title": "🚶 Viaggiatore · Scopri Quindío", "text": "Esplora, impara e lasciati sorprendere. Gli indizi presentano attrazioni, paesaggi e luoghi rappresentativi. Attiva le miniature per orientarti." },
+        { "title": "🔎 Esploratore · Trova il luogo", "text": "Osserva i dettagli di una montagna, una strada o una facciata. Usa la foto e gli indizi visivi o contestuali per trovare il luogo." },
+        { "title": "⭐ Esperto · Individua la destinazione", "text": "Dimostra ciò che sai posizionando le destinazioni sulla mappa. Livello 1: nome e foto; livello 2: solo foto; livello 3: raccolta di destinazioni." },
+        { "title": "🤝 Ospite · In arrivo", "text": "Una modalità futura per scoprire e condividere gastronomia, cultura, commercio e servizi locali." }
+      ], "note": "Ogni modalità ha uno stile e regole di punteggio proprie. Scegli quella che fa per te!" },
+      { "id": "como-jugar", "label": "Come si gioca", "icon": "🎮", "intro": "Una foto, una mappa e una domanda: dove pensi che sia? Segui questi passaggi e trasforma l’intuizione in esplorazione.", "blocks": [
+        { "title": "1 · Scegli la tua avventura", "text": "Scegli modalità e lingua per scoprire quale sfida ti aspetta." },
+        { "title": "2 · Osserva da detective", "text": "Cerca indizi nella foto e leggi i dettagli della sfida. In modalità Viaggiatore puoi attivare le miniature per orientarti." },
+        { "title": "3 · Segna la tua risposta", "text": "Esplora la mappa. Tocca o fai clic sul luogo che ti sembra corretto." },
+        { "title": "4 · Scopri quanto eri vicino", "text": "Confronta il tuo punto con la posizione corretta per vedere distanza e punteggio. Verde: meno di 300 m. Arancione: 300–1.000 m. Rosso: oltre 1.000 m; a questa distanza non si ottengono punti di precisione." },
+        { "title": "5 · Fai punti e continua", "text": "Il punteggio cresce a ogni sfida. Dopo aver visto la risposta, scegli un altro luogo oppure termina e controlla punti e risposte corrette." },
+        { "title": "6 · Trasforma la sfida in un viaggio", "text": "Se è disponibile una scheda, scopri di più sul luogo. Usa “Come arrivare” per avviare un percorso alle sue coordinate." }
+      ], "note": "Ogni secondo conta! Anche il tempo di risposta influisce sul punteggio secondo le regole della modalità." },
+      { "id": "clasificaciones", "label": "Classifiche", "icon": "🏆", "intro": "Hai superato il tuo record? Le classifiche ti aiutano a seguire i progressi e confrontare i risultati con chi affronta la stessa sfida.", "blocks": [
+        { "title": "Competi nella tua modalità", "text": "Viaggiatore, Esploratore ed Esperto hanno tabelle separate per confrontare sfide dello stesso tipo." },
+        { "title": "Controlla la tua posizione", "text": "Il progetto prevede una Top 20 e classifiche mensili e storiche. Gioca ancora per superare il tuo record!" },
+        { "title": "Gioca a modo tuo", "text": "Puoi giocare come ospite e vedere il risultato. Per conservare la cronologia, crea un account o accedi al termine." }
+      ], "note": "Tabelle e periodi saranno mostrati quando disponibili." },
+      { "id": "tecnologia", "label": "Tecnologia e ambito", "icon": "✨", "intro": "Mappe, dati geografici e storie visive si uniscono per aiutarti a esplorare e conoscere meglio ogni luogo.", "blocks": [
+        { "title": "🌐 Per ogni schermo", "text": "L’app web usa React e la mappa interattiva MapLibre. L’interfaccia si adatta a telefoni e computer." },
+        { "title": "📍 Luoghi georeferenziati", "text": "L’architettura prevista usa PostgreSQL e PostGIS per organizzare destinazioni e dati geografici. Le coordinate misurano la precisione della risposta." },
+        { "title": "📸 Più di un punto sulla mappa", "text": "Il catalogo raccoglie regioni, attrazioni, attività, foto e contenuti turistici, culturali e commerciali. I creatori locali e nuove foto arricchiranno il progetto pilota di Quindío." },
+        { "title": "🪶 Una Colombia che può crescere", "text": "Quindío è il punto di partenza. Un ambiente collaborativo potrebbe accogliere contenuti di altre regioni. Anche la modalità Ospite fa parte dell’evoluzione prevista." }
+      ], "note": "L’architettura descrive le basi e la crescita prevista; non significa che tutti i servizi siano già disponibili." }
+    ]
+  }
+}

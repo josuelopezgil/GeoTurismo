@@ -1,0 +1,97 @@
+{
+  "es": {
+    "language": "Idioma",
+    "mobileNav": { "ariaLabel": "Accesos del mapa", "help": "Ayuda", "location": "Ubicación", "themes": "Temas", "tools": "Herramientas", "clues": "Pistas" },
+    "home": {
+      "tagline": "Descubre · Explora · Conoce Colombia",
+      "pilotRegion": "Quindío · Colombia",
+      "title": "¿Cómo quieres explorar?",
+      "intro": "Elige una modalidad para comenzar tu recorrido por el Quindío.",
+      "note": "La modalidad tiene retos y criterios propios.",
+      "loading": "Preparando las fotografías de prueba...",
+      "continue": "Entrar al juego",
+      "modes": {
+        "viajero": { "title": "Viajero", "subtitle": "Descubre el Quindío", "description": "Una bienvenida a los atractivos, paisajes y lugares representativos de la región.", "badge": "Piloto" },
+        "explorador": { "title": "Explorador", "subtitle": "Encuentra el lugar", "description": "Reconoce lugares, paisajes y establecimientos mediante fotografías y pistas.", "badge": "Modo de esta etapa" },
+        "experto": { "title": "Experto", "subtitle": "Ubica el destino", "description": "Demuestra tu conocimiento ubicando destinos con fotografía y mapa; elige entre tres variantes de reto.", "badge": "" },
+        "anfitrion": { "title": "Anfitrión", "subtitle": "Comparte experiencias", "description": "Una modalidad futura dedicada a gastronomía, comercio, servicios y cultura local.", "badge": "Futura" }
+      }
+    }
+  },
+  "en": {
+    "language": "Language",
+    "mobileNav": { "ariaLabel": "Map shortcuts", "help": "Help", "location": "Location", "themes": "Themes", "tools": "Tools", "clues": "Clues" },
+    "home": {
+      "tagline": "Discover · Explore · Experience Colombia",
+      "pilotRegion": "Quindío · Colombia",
+      "title": "How would you like to explore?",
+      "intro": "Choose a mode to begin your journey through Quindío.",
+      "note": "Each mode has its own challenges and scoring rules.",
+      "loading": "Preparing sample photos...",
+      "continue": "Enter the game",
+      "modes": {
+        "viajero": { "title": "Traveler", "subtitle": "Discover Quindío", "description": "A welcome to the region’s attractions, landscapes, and iconic places.", "badge": "Pilot" },
+        "explorador": { "title": "Explorer", "subtitle": "Find the place", "description": "Recognize places, landscapes, and businesses through photos and clues.", "badge": "Current stage" },
+        "experto": { "title": "Expert", "subtitle": "Locate the destination", "description": "Show your knowledge by locating destinations using photos and the map; choose from three challenge variants.", "badge": "" },
+        "anfitrion": { "title": "Host", "subtitle": "Share experiences", "description": "A future mode for discovering and sharing local food, commerce, services, and culture.", "badge": "Coming later" }
+      }
+    }
+  },
+  "fr": {
+    "language": "Langue",
+    "mobileNav": { "ariaLabel": "Accès à la carte", "help": "Aide", "location": "Lieu", "themes": "Thèmes", "tools": "Outils", "clues": "Indices" },
+    "home": {
+      "tagline": "Découvrez · Explorez · Connaissez la Colombie",
+      "pilotRegion": "Quindío · Colombie",
+      "title": "Comment souhaitez-vous explorer ?",
+      "intro": "Choisissez un mode pour commencer votre parcours dans le Quindío.",
+      "note": "Chaque mode propose ses propres défis et règles de score.",
+      "loading": "Préparation des photos de démonstration...",
+      "continue": "Entrer dans le jeu",
+      "modes": {
+        "viajero": { "title": "Voyageur", "subtitle": "Découvrez le Quindío", "description": "Une découverte des attractions, des paysages et des lieux emblématiques de la région.", "badge": "Pilote" },
+        "explorador": { "title": "Explorateur", "subtitle": "Trouvez le lieu", "description": "Reconnaissez des lieux, des paysages et des établissements grâce aux photos et aux indices.", "badge": "Étape actuelle" },
+        "experto": { "title": "Expert", "subtitle": "Localisez la destination", "description": "Montrez votre connaissance en localisant des destinations à l’aide de photos et de la carte ; choisissez parmi trois variantes.", "badge": "" },
+        "anfitrion": { "title": "Hôte", "subtitle": "Partagez des expériences", "description": "Un futur mode pour découvrir et partager la gastronomie, le commerce, les services et la culture locale.", "badge": "À venir" }
+      }
+    }
+  },
+  "pt": {
+    "language": "Idioma",
+    "mobileNav": { "ariaLabel": "Atalhos do mapa", "help": "Ajuda", "location": "Localização", "themes": "Temas", "tools": "Ferramentas", "clues": "Pistas" },
+    "home": {
+      "tagline": "Descubra · Explore · Conheça a Colômbia",
+      "pilotRegion": "Quindío · Colômbia",
+      "title": "Como você quer explorar?",
+      "intro": "Escolha uma modalidade para começar seu percurso pelo Quindío.",
+      "note": "Cada modalidade tem desafios e critérios de pontuação próprios.",
+      "loading": "Preparando as fotos de demonstração...",
+      "continue": "Entrar no jogo",
+      "modes": {
+        "viajero": { "title": "Viajante", "subtitle": "Descubra o Quindío", "description": "Uma introdução às atrações, paisagens e lugares representativos da região.", "badge": "Piloto" },
+        "explorador": { "title": "Explorador", "subtitle": "Encontre o lugar", "description": "Reconheça lugares, paisagens e estabelecimentos por meio de fotos e pistas.", "badge": "Etapa atual" },
+        "experto": { "title": "Especialista", "subtitle": "Localize o destino", "description": "Demonstre seu conhecimento localizando destinos com fotos e mapa; escolha entre três variantes de desafio.", "badge": "" },
+        "anfitrion": { "title": "Anfitrião", "subtitle": "Compartilhe experiências", "description": "Uma modalidade futura para descobrir e compartilhar gastronomia, comércio, serviços e cultura local.", "badge": "Em breve" }
+      }
+    }
+  },
+  "it": {
+    "language": "Lingua",
+    "mobileNav": { "ariaLabel": "Scorciatoie della mappa", "help": "Guida", "location": "Luogo", "themes": "Temi", "tools": "Strumenti", "clues": "Indizi" },
+    "home": {
+      "tagline": "Scopri · Esplora · Conosci la Colombia",
+      "pilotRegion": "Quindío · Colombia",
+      "title": "Come vuoi esplorare?",
+      "intro": "Scegli una modalità per iniziare il tuo percorso nel Quindío.",
+      "note": "Ogni modalità ha sfide e criteri di punteggio propri.",
+      "loading": "Preparazione delle foto di prova...",
+      "continue": "Entra nel gioco",
+      "modes": {
+        "viajero": { "title": "Viaggiatore", "subtitle": "Scopri il Quindío", "description": "Un’introduzione alle attrazioni, ai paesaggi e ai luoghi rappresentativi della regione.", "badge": "Pilota" },
+        "explorador": { "title": "Esploratore", "subtitle": "Trova il luogo", "description": "Riconosci luoghi, paesaggi e attività attraverso foto e indizi.", "badge": "Fase attuale" },
+        "experto": { "title": "Esperto", "subtitle": "Individua la destinazione", "description": "Dimostra la tua conoscenza individuando le destinazioni con foto e mappa; scegli tra tre varianti di sfida.", "badge": "" },
+        "anfitrion": { "title": "Ospite", "subtitle": "Condividi esperienze", "description": "Una modalità futura per scoprire e condividere gastronomia, commercio, servizi e cultura locale.", "badge": "In arrivo" }
+      }
+    }
+  }
+}

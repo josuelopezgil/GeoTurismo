@@ -1,0 +1,126 @@
+{
+  "schema_version": "1.0",
+  "catalog": "tourism_themes",
+  "default_language": "es",
+  "supported_languages": [
+    "es",
+    "en",
+    "fr",
+    "pt",
+    "it"
+  ],
+  "themes": [
+    {
+      "id": "arquitectura_monumentos",
+      "code": "ARCHITECTURE_MONUMENTS",
+      "order": 1,
+      "active": true,
+      "translations": {
+        "es": {
+          "name": "Arquitectura y monumentos",
+          "description": "Edificios históricos, iglesias, plazas, calles icónicas, monumentos, ruinas, puentes y construcciones representativas."
+        },
+        "en": {
+          "name": "Architecture and monuments",
+          "description": "Historic buildings, churches, squares, iconic streets, monuments, ruins, bridges and notable structures."
+        },
+        "fr": {
+          "name": "Architecture et monuments",
+          "description": "Bâtiments historiques, églises, places, rues emblématiques, monuments, ruines, ponts et constructions remarquables."
+        },
+        "pt": {
+          "name": "Arquitetura e monumentos",
+          "description": "Edifícios históricos, igrejas, praças, ruas icônicas, monumentos, ruínas, pontes e construções representativas."
+        },
+        "it": {
+          "name": "Architettura e monumenti",
+          "description": "Edifici storici, chiese, piazze, strade iconiche, monumenti, rovine, ponti e costruzioni rappresentative."
+        }
+      }
+    },
+    {
+      "id": "naturaleza_paisajes",
+      "code": "NATURE_LANDSCAPES",
+      "order": 2,
+      "active": true,
+      "translations": {
+        "es": {
+          "name": "Naturaleza y paisajes",
+          "description": "Playas, montañas, ríos, cascadas, bosques, parques naturales, miradores, atardeceres y fauna."
+        },
+        "en": {
+          "name": "Nature and landscapes",
+          "description": "Beaches, mountains, rivers, waterfalls, forests, nature parks, viewpoints, sunsets and wildlife."
+        },
+        "fr": {
+          "name": "Nature et paysages",
+          "description": "Plages, montagnes, rivières, cascades, forêts, parcs naturels, points de vue, couchers de soleil et faune."
+        },
+        "pt": {
+          "name": "Natureza e paisagens",
+          "description": "Praias, montanhas, rios, cachoeiras, florestas, parques naturais, mirantes, pôr do sol e fauna."
+        },
+        "it": {
+          "name": "Natura e paesaggi",
+          "description": "Spiagge, montagne, fiumi, cascate, foreste, parchi naturali, punti panoramici, tramonti e fauna."
+        }
+      }
+    },
+    {
+      "id": "gastronomia",
+      "code": "GASTRONOMY",
+      "order": 3,
+      "active": true,
+      "translations": {
+        "es": {
+          "name": "Gastronomía",
+          "description": "Platos típicos, bebidas tradicionales, café, restaurantes, mercados locales, productos regionales y preparaciones gastronómicas."
+        },
+        "en": {
+          "name": "Food and gastronomy",
+          "description": "Traditional dishes, local drinks, coffee, restaurants, markets, regional products and culinary preparations."
+        },
+        "fr": {
+          "name": "Gastronomie",
+          "description": "Plats typiques, boissons traditionnelles, café, restaurants, marchés locaux, produits régionaux et spécialités culinaires."
+        },
+        "pt": {
+          "name": "Gastronomia",
+          "description": "Pratos típicos, bebidas tradicionais, café, restaurantes, mercados locais, produtos regionais e preparações culinárias."
+        },
+        "it": {
+          "name": "Gastronomia",
+          "description": "Piatti tipici, bevande tradizionali, caffè, ristoranti, mercati locali, prodotti regionali e preparazioni culinarie."
+        }
+      }
+    },
+    {
+      "id": "cultura_vida_local",
+      "code": "CULTURE_LOCAL_LIFE",
+      "order": 4,
+      "active": true,
+      "translations": {
+        "es": {
+          "name": "Cultura y vida local",
+          "description": "Retratos espontáneos, festivales, fiestas tradicionales, artesanías, arte callejero, música, danzas, costumbres y transporte típico."
+        },
+        "en": {
+          "name": "Culture and local life",
+          "description": "Candid portraits, festivals, traditional celebrations, handicrafts, street art, music, dance, customs and local transportation."
+        },
+        "fr": {
+          "name": "Culture et vie locale",
+          "description": "Portraits spontanés, festivals, fêtes traditionnelles, artisanat, art urbain, musique, danses, coutumes et transports typiques."
+        },
+        "pt": {
+          "name": "Cultura e vida local",
+          "description": "Retratos espontâneos, festivais, festas tradicionais, artesanato, arte urbana, música, danças, costumes e transporte típico."
+        },
+        "it": {
+          "name": "Cultura e vita locale",
+          "description": "Ritratti spontanei, festival, feste tradizionali, artigianato, arte di strada, musica, danze, usanze e trasporti tipici."
+        }
+      }
+    }
+  ]
+}

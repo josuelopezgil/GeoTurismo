@@ -41,14 +41,6 @@ import { getLayerConfig } from "../config/GeographicLevels";
 // centroid collections there makes DevTools retain a second copy of them.
 const debugLog = () => {};
 
-function appendText(parent, tagName, className, value) {
-  const element = document.createElement(tagName);
-  if (className) element.className = className;
-  element.textContent = value || 'No disponible';
-  parent.appendChild(element);
-  return element;
-}
-
 function safeHttpsUrl(value) {
   try {
     const url = new URL(value);
@@ -56,27 +48,6 @@ function safeHttpsUrl(value) {
   } catch {
     return null;
   }
-}
-
-function createPhotoPopup(properties) {
-  const card = document.createElement('article');
-  card.className = 'photo-popup-card';
-  const imageUrl = safeHttpsUrl(properties.url_imagen);
-  if (imageUrl) {
-    const image = document.createElement('img');
-    image.className = 'photo-popup-image';
-    image.src = imageUrl;
-    image.alt = properties.descripcion_visual || properties.nombre_lugar || 'Fotografía del lugar';
-    image.loading = 'lazy';
-    image.referrerPolicy = 'no-referrer';
-    card.appendChild(image);
-  }
-  const body = document.createElement('div');
-  body.className = 'photo-popup-body';
-  appendText(body, 'h2', 'photo-popup-title', properties.nombre_lugar || 'Lugar sin nombre');
-  appendText(body, 'p', 'photo-popup-author', `Autor: ${properties.autor || 'No disponible'}`);
-  card.appendChild(body);
-  return card;
 }
 
 function createPhotoMarker(properties, onActivate) {
@@ -136,6 +107,7 @@ function MapView({
   onExpertCollectionPointSelect,
   onExpertPhotoPreview,
   onPhotoSelect,
+  photoLocationTarget = null,
 
 }) {
     debugLog(
@@ -363,11 +335,6 @@ function MapView({
           const markerElement = createPhotoMarker(properties, () => {
             const selectedPhoto = { properties, coordinates };
             onPhotoSelectRef.current?.(selectedPhoto);
-            popupManager.show(
-              { lng: coordinates[0], lat: coordinates[1] },
-              createPhotoPopup(selectedPhoto.properties),
-              { className: 'photo-location-popup', maxWidth: '370px' }
-            );
           });
           const photoMarker = new maplibregl.Marker({ element: markerElement, anchor: 'bottom' })
             .setLngLat(coordinates)
@@ -1001,6 +968,19 @@ useEffect(() => {
     departamento
 
 ]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const coordinates = photoLocationTarget?.coordinates;
+    if (!map || !mapReady || !Array.isArray(coordinates) || !coordinates.every(Number.isFinite)) return;
+
+    map.flyTo({
+      center: coordinates,
+      zoom: Math.max(map.getZoom(), 16),
+      duration: 1400,
+      essential: true
+    });
+  }, [mapReady, photoLocationTarget]);
 
       return (
         <div

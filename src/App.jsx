@@ -38,6 +38,7 @@ function App() {
   const [showHelp, setShowHelp] = useState(false);
   const [selectedPhoto, setSelectedPhoto] = useState(null);
   const [expertPhotoPreview, setExpertPhotoPreview] = useState(null);
+  const [photoLocationTarget, setPhotoLocationTarget] = useState(null);
   const [gameSelection, setGameSelection] = useState(null);
   const [expertCollectionPlacements, setExpertCollectionPlacements] = useState({});
   const [expertCollectionPlacementTimes, setExpertCollectionPlacementTimes] = useState({});
@@ -127,6 +128,12 @@ function App() {
     if (window.matchMedia('(max-width: 900px)').matches) {
       setMobilePanel('results');
     }
+  };
+
+  const handleLocatePhoto = coordinates => {
+    if (!Array.isArray(coordinates) || !coordinates.every(Number.isFinite)) return;
+    setPhotoLocationTarget({ coordinates, requestId: Date.now() });
+    setMobilePanel(null);
   };
 
   const handleExpertPhotoPreview = question => {
@@ -388,6 +395,7 @@ function App() {
           onExpertCollectionPointSelect={handleExpertCollectionPointSelect}
           onGamePointSelect={handleGamePointSelect}
           onPhotoSelect={handlePhotoSelect}
+          photoLocationTarget={photoLocationTarget}
         />
       </div>
 
@@ -464,6 +472,7 @@ function App() {
         expertPhotoPreview={expertPhotoPreview}
         onCloseExpertPhotoPreview={() => setExpertPhotoPreview(null)}
         onClearSelectedPhoto={() => setSelectedPhoto(null)}
+        onLocatePhoto={handleLocatePhoto}
         showPhotoHints={showPhotoHints}
         onTogglePhotoHints={handleTogglePhotoHints}
         gameMode={activeGameMode}

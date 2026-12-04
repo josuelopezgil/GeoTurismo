@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   FaChevronRight,
@@ -54,6 +54,7 @@ function RightPanel({
   expertCollectionQuestions = [],
   expertCollectionPlacements = {},
   onConfirmExpertCollection,
+  onLocatePhoto,
   gameQuestionCount = 1,
   gameStatus = 'idle',
   challengeQuestion = null,
@@ -76,7 +77,8 @@ function RightPanel({
   const [photoViewerOpen, setPhotoViewerOpen] = useState(false);
   const [photoZoom, setPhotoZoom] = useState(1);
   const [photoViewerData, setPhotoViewerData] = useState(null);
-  const [photoViewerSize, setPhotoViewerSize] = useState(null);
+  const [dismissedSelectedPhoto, setDismissedSelectedPhoto] = useState(null);
+  const [dismissedChallengeQuestion, setDismissedChallengeQuestion] = useState(null);
   const photoViewerStageRef = useRef(null);
   const photoPanStartRef = useRef(null);
   const demoPhoto = challengeQuestion?.properties;
@@ -84,10 +86,9 @@ function RightPanel({
   const isExpertCollection = gameMode === 'experto' && expertVariant === 'coleccion';
   const expertVariantLabel = { nivel1: 'Nivel 1 - nombre y foto', nivel2: 'Nivel 2 - solo foto', coleccion: 'Nivel 3 - colección' }[expertVariant] || expertVariant;
   const scoringWeights = SCORING_WEIGHTS[gameMode] || SCORING_WEIGHTS.explorador;
-  const photo = selectedPhoto?.properties;
-  const photoCoordinates = selectedPhoto?.coordinates;
-  const imageUrl = getSafeHttpsUrl(photo?.url_imagen);
   const challengeImageUrl = getSafeHttpsUrl(demoPhoto?.url_imagen);
+  const selectedPhotoProperties = selectedPhoto?.properties;
+  const selectedPhotoImageUrl = getSafeHttpsUrl(selectedPhotoProperties?.url_imagen);
   const correctCoordinates = challengeQuestion?.correctCoordinates || null;
   const hasValidDemoTarget = correctCoordinates?.every(Number.isFinite) ?? false;
   const answerDistance = gameSelection && hasValidDemoTarget
@@ -98,7 +99,6 @@ function RightPanel({
   const totalPoints = gameResults.reduce((total, result) => total + (result.points || 0), 0);
   const correctAnswers = gameResults.filter(result => result.isCorrect).length;
   const scoredMaxPerQuestion = scoringWeights.precision + scoringWeights.tiempo;
-  const sourceUrl = getSafeHttpsUrl(photo?.url_fuente);
   const collectionComplete = expertCollectionQuestions.length > 0
     && expertCollectionQuestions.every(question => expertCollectionPlacements[question.id]);
   const collectionPoints = gameResults.reduce((sum, result) => sum + (result.points || 0), 0);
@@ -115,54 +115,68 @@ function RightPanel({
       ))}
     </div>
   ) : null;
-  const getPhotoWindowBounds = () => {
-    const mapRect = document.querySelector('.geoportal-map')?.getBoundingClientRect();
-    const area = mapRect || { width: window.innerWidth, height: window.innerHeight, left: 0, top: 0 };
-    const width = Math.max(1, Math.min(880, Math.floor(area.width * 0.86)));
-    const height = Math.max(1, Math.min(680, Math.floor(area.height * 0.84)));
-    return {
-      width,
-      height,
-      left: window.screenX + area.left + Math.floor((area.width - width) / 2),
-      top: window.screenY + area.top + Math.floor((area.height - height) / 2)
-    };
-  };
   const showPhotoViewer = data => {
     setPhotoZoom(1);
     setPhotoViewerData(data);
-    setPhotoViewerSize(getPhotoWindowBounds());
     setPhotoViewerOpen(true);
   };
-  const openStreetView = coordinates => {
-    if (!Array.isArray(coordinates) || !coordinates.every(Number.isFinite)) return;
-    const [longitude, latitude] = coordinates;
-    const params = new URLSearchParams({
-      api: '1',
-      map_action: 'pano',
-      viewpoint: `${latitude},${longitude}`
-    });
-    const streetViewUrl = `https://www.google.com/maps/@?${params.toString()}`;
-    const bounds = getPhotoWindowBounds();
-    const popup = window.open(streetViewUrl, 'GeoTurismoStreetView', `popup=yes,width=${bounds.width},height=${bounds.height},left=${bounds.left},top=${bounds.top},resizable=yes,scrollbars=yes`);
-    popup?.focus();
-  };
+  const createChallengePhotoViewerData = locationAction => ({
+    url: challengeImageUrl,
+    name: gameMode === 'experto' && expertVariant === 'nivel1'
+      ? demoPhoto?.nombre_lugar
+      : 'Fotografía del reto',
+    municipality: '',
+    department: '',
+    description: 'Fotografía del reto',
+    locationAction
+  });
+  const challengePhotoViewerData = gameMode
+    && gameStatus === 'playing'
+    && !gameAnswerConfirmed
+    && !isExpertCollection
+    && challengeImageUrl
+    && challengeQuestion !== dismissedChallengeQuestion
+    ? createChallengePhotoViewerData(true)
+    : null;
+  const expertPreviewProperties = expertPhotoPreview?.properties;
+  const expertPreviewUrl = getSafeHttpsUrl(expertPreviewProperties?.url_imagen);
+  const expertPreviewViewerData = expertPreviewProperties && expertPreviewUrl
+    ? {
+      url: expertPreviewUrl,
+      name: expertPreviewProperties.nombre_lugar,
+      municipality: expertPreviewProperties.municipio,
+      department: expertPreviewProperties.departamento,
+      description: expertPreviewProperties.descripcion_visual
+    }
+    : null;
+  const selectedPhotoViewerData = selectedPhoto && selectedPhoto !== dismissedSelectedPhoto && selectedPhotoImageUrl
+    ? {
+      url: selectedPhotoImageUrl,
+      name: selectedPhotoProperties?.nombre_lugar,
+      municipality: selectedPhotoProperties?.municipio,
+      department: selectedPhotoProperties?.departamento,
+      description: selectedPhotoProperties?.descripcion_visual,
+      coordinates: selectedPhoto.coordinates,
+      properties: selectedPhotoProperties,
+      showDescription: true
+    }
+    : null;
+  const activePhotoViewerData = photoViewerOpen
+    ? photoViewerData
+    : selectedPhotoViewerData || expertPreviewViewerData || challengePhotoViewerData;
   const closePhotoViewer = () => {
     setPhotoViewerOpen(false);
-    onCloseExpertPhotoPreview?.();
+    setPhotoViewerData(null);
+    setPhotoZoom(1);
+    if (activePhotoViewerData?.locationAction && challengeQuestion) {
+      setDismissedChallengeQuestion(challengeQuestion);
+    }
+    if (expertPhotoPreview) onCloseExpertPhotoPreview?.();
+    if (selectedPhoto) {
+      setDismissedSelectedPhoto(selectedPhoto);
+      onClearSelectedPhoto?.();
+    }
   };
-
-  useEffect(() => {
-    const properties = expertPhotoPreview?.properties;
-    const previewUrl = getSafeHttpsUrl(properties?.url_imagen);
-    if (!properties || !previewUrl) return;
-    showPhotoViewer({
-      url: previewUrl,
-      name: properties.nombre_lugar,
-      municipality: properties.municipio,
-      department: properties.departamento,
-      description: properties.descripcion_visual
-    });
-  }, [expertPhotoPreview]);
   const useDefaultManzanaLocation =
     nivelGeografico === 'manzana' && !departamento && !municipio;
 
@@ -262,7 +276,7 @@ function RightPanel({
               whiteSpace: 'nowrap'
             }}
           >
-            {photo ? 'Fotografía seleccionada' : gameMode === 'viajero' ? 'Reto Viajero' : gameMode === 'experto' ? 'Reto Experto' : gameMode ? 'Reto Explorador' : 'Pistas y resultados'}
+            {selectedPhotoViewerData ? 'Fotografía seleccionada' : gameMode === 'viajero' ? 'Reto Viajero' : gameMode === 'experto' ? 'Reto Experto' : gameMode ? 'Reto Explorador' : 'Pistas y resultados'}
           </div>
 
         )
@@ -312,7 +326,7 @@ function RightPanel({
       rightPanelOpen && (
 
         <div
-          className={`right-panel-content${gameMode ? ' explorer-game-mode' : ''}${gameMode && photo ? ' has-selected-photo' : ''}`}
+          className={`right-panel-content${gameMode ? ' explorer-game-mode' : ''}`}
           style={{
             flex: 1,
             overflowY: 'auto'
@@ -327,15 +341,14 @@ function RightPanel({
                 <button type="button" className="explorer-restart-button" onClick={onRestartGame}>Reiniciar partida</button>
                 <h2>{isExpertCollection ? 'Colección de destinos' : gameMode === 'experto' && expertVariant === 'nivel1' ? (demoPhoto?.nombre_lugar || 'Ubica el destino') : gameMode === 'experto' && expertVariant === 'nivel2' ? '¿Puedes ubicarlo?' : gameAnswerConfirmed ? 'Respuesta revisada' : '¿Dónde está este lugar?'}</h2>
                 {!gameAnswerConfirmed && <p className="explorer-game-instruction">{isExpertCollection ? 'Arrastra cada fotografía numerada hasta su ubicación y completa la colección.' : gameMode === 'experto' ? 'Arrastra la fotografía sobre el mapa y confirma su ubicación.' : 'Observa la foto y marca el lugar en el mapa.'}</p>}
-                {!isExpertCollection && <div className="explorer-clue-card">
-                  {challengeImageUrl ? <img src={challengeImageUrl} alt="Paisaje para identificar" /> : <div className="explorer-clue-placeholder">Fotografia no disponible</div>}
-                  {challengeImageUrl && <div className="explorer-clue-actions">
-                    <button type="button" onClick={() => showPhotoViewer({ url: challengeImageUrl, name: gameMode === 'experto' && expertVariant === 'nivel2' ? 'Fotografia del reto' : demoPhoto?.nombre_lugar, municipality: gameMode === 'experto' && expertVariant === 'nivel2' ? '' : demoPhoto?.municipio, department: gameMode === 'experto' && expertVariant === 'nivel2' ? '' : demoPhoto?.departamento, description: gameMode === 'experto' && expertVariant === 'nivel2' ? 'Fotografia para reconocer y ubicar.' : demoPhoto?.descripcion_visual })}><FaSearchPlus aria-hidden="true" /> Ampliar</button>
-                    {(gameMode !== 'experto' || gameAnswerConfirmed) && <button type="button" onClick={() => openStreetView(correctCoordinates)} disabled={!hasValidDemoTarget}><FaMapMarkerAlt aria-hidden="true" /> Explorar</button>}
-                  </div>}
-                  {gameAnswerConfirmed && <span className={`explorer-clue-outcome is-${currentAnswer?.accuracyOutcome || 'incorrect'}`}>{currentAnswer?.accuracyOutcome === 'precise' ? 'Acierto' : currentAnswer?.accuracyOutcome === 'close' ? 'Cerca' : 'Fuera del umbral'}</span>}
-                  <span className="explorer-clue-label" aria-hidden="true">Imagen del reto</span>
-                </div>}
+                {!isExpertCollection && <button
+                  type="button"
+                  className="explorer-photo-modal-button"
+                  onClick={() => showPhotoViewer(createChallengePhotoViewerData(!gameAnswerConfirmed))}
+                  disabled={!challengeImageUrl}
+                >
+                  <FaSearchPlus aria-hidden="true" /> Ver fotografía del reto
+                </button>}
                 {isExpertCollection && <div className="expert-collection-list" aria-label="Destinos de la colección">
                   {expertCollectionQuestions.map((question, index) => {
                     const result = gameResults.find(item => item.questionId === question.id);
@@ -446,88 +459,17 @@ function RightPanel({
             </button>
           </section>
 
-          {photo && (
-            <section className="selected-photo-card" aria-label="Detalle de la fotografía seleccionada">
-              <div className="selected-photo-image-wrap">
-                {imageUrl ? (
-                  <img
-                    src={imageUrl}
-                    alt={photo.descripcion_visual || photo.nombre_lugar || 'Fotografía del Quindío'}
-                    onError={event => { event.currentTarget.style.display = 'none'; }}
-                  />
-                ) : (
-                  <div className="selected-photo-image-fallback">Imagen no disponible</div>
-                )}
-                <span className="selected-photo-badge">
-                  {photo.municipio || 'Quindío'} · {photo.id_fotografia || 'Fotografía'}
-                </span>
-                {imageUrl && (
-                  <div className="selected-photo-actions">
-                    <button type="button" className="selected-photo-expand" onClick={() => showPhotoViewer({ url: imageUrl, name: photo?.nombre_lugar, municipality: photo?.municipio, department: photo?.departamento, description: photo?.descripcion_visual })}>
-                      <FaSearchPlus aria-hidden="true" /> <span>Ampliar</span>
-                    </button>
-                    <button type="button" className="selected-photo-explore" onClick={() => openStreetView(photoCoordinates)} disabled={!Array.isArray(photoCoordinates)}>
-                      <FaMapMarkerAlt aria-hidden="true" /> <span>Explorar</span>
-                    </button>
-                  </div>
-                )}
-                <button
-                  type="button"
-                  className="selected-photo-close"
-                  onClick={onClearSelectedPhoto}
-                  aria-label="Cerrar detalle de fotografía"
-                  title="Cerrar detalle"
-                >
-                  <FaTimes aria-hidden="true" />
-                </button>
-              </div>
-
-              <div className="selected-photo-body">
-                <div className="selected-photo-kicker">Descubre el Quindío</div>
-                <h2>{photo.nombre_lugar || 'Lugar sin nombre'}</h2>
-                <p className="selected-photo-description">{photo.descripcion_visual || 'Sin descripción disponible.'}</p>
-
-                <div className="selected-photo-location">
-                  <FaMapMarkerAlt aria-hidden="true" />
-                  <span>{photo.municipio || 'Municipio no disponible'}, {photo.departamento || 'Quindío'}</span>
-                </div>
-
-              </div>
-            </section>
-          )}
-
-          {photo && (
-            <section className="selected-photo-more-section" aria-label="Información adicional de la fotografía">
-              <div className="selected-photo-more-heading">Explora los detalles</div>
-              <details className="selected-photo-details">
-                <summary>Ficha de la fotografía</summary>
-                <div className="selected-photo-attributes">
-                  <div><span>Autor</span><strong>{photo.autor || 'No disponible'}</strong></div>
-                  <div><span>Copyright / licencia</span><strong>{photo.copyright || photo.derechos_autor || photo.licencia || 'No especificado'}</strong></div>
-                  {Array.isArray(photoCoordinates) && (
-                    <div><span>Coordenadas (lon, lat)</span><strong>{Number(photoCoordinates[0]).toFixed(6)}, {Number(photoCoordinates[1]).toFixed(6)}</strong></div>
-                  )}
-                  <div><span>Fecha de captura</span><strong>{photo.fecha_captura || 'No disponible'}</strong></div>
-                  <div><span>Georreferenciación</span><strong>{photo.metodo_georreferenciacion || 'No disponible'}</strong></div>
-                  <div><span>Sistema de referencia</span><strong>{photo.sistema_referencia || photo.crs || 'No disponible'}</strong></div>
-                  <div><span>Características</span><strong>{photo.caracteristicas_adicionales || photo.descripcion_visual || 'Sin información adicional'}</strong></div>
-                  <div><span>Fuente</span><strong>{photo.fuente || 'No disponible'}</strong></div>
-                </div>
-                {sourceUrl && (
-                  <a className="selected-photo-source" href={sourceUrl} target="_blank" rel="noopener noreferrer">
-                    Ver fuente original <FaExternalLinkAlt aria-hidden="true" />
-                  </a>
-                )}
-              </details>
-            </section>
-          )}
-
-          {photoViewerOpen && photoViewerData?.url && createPortal(
-            <div className="photo-viewer-backdrop" role="dialog" aria-modal="true" aria-label={`Fotografía ampliada: ${photoViewerData.name || 'Lugar'}`} onMouseDown={event => { if (event.target === event.currentTarget) closePhotoViewer(); }} onKeyDown={event => { if (event.key === 'Escape') closePhotoViewer(); }}>
-              <div className="photo-viewer" style={photoViewerSize ? { width: photoViewerSize.width, height: photoViewerSize.height } : undefined}>
+          {activePhotoViewerData?.url && createPortal(
+            <div className="photo-viewer-backdrop" role="dialog" aria-modal="true" aria-label={`Fotografía: ${activePhotoViewerData.name || 'Lugar'}`} onMouseDown={event => { if (event.target === event.currentTarget) closePhotoViewer(); }} onKeyDown={event => { if (event.key === 'Escape') closePhotoViewer(); }}>
+              <div className="photo-viewer">
                 <header className="photo-viewer-header">
-                  <div><strong>{photoViewerData.name || 'Fotografía'}</strong><span>{photoViewerData.municipality || 'Quindío'}, {photoViewerData.department || 'Colombia'}</span></div>
-                  <button type="button" className="photo-viewer-close" onClick={closePhotoViewer} aria-label="Cerrar fotografía ampliada"><FaTimes /></button>
+                  <div>
+                    <strong>{activePhotoViewerData.name || 'Fotografía'}</strong>
+                    {(activePhotoViewerData.municipality || activePhotoViewerData.department) && (
+                      <span>{[activePhotoViewerData.municipality, activePhotoViewerData.department].filter(Boolean).join(', ')}</span>
+                    )}
+                  </div>
+                  <button type="button" className="photo-viewer-close" onClick={closePhotoViewer} aria-label="Cerrar fotografía ampliada" autoFocus><FaTimes /></button>
                 </header>
                 <div
                   className={`photo-viewer-stage${photoZoom > 1 ? ' can-pan' : ''}`}
@@ -548,13 +490,61 @@ function RightPanel({
                   onPointerUp={() => { photoPanStartRef.current = null; }}
                   onPointerCancel={() => { photoPanStartRef.current = null; }}
                 >
-                  <img src={photoViewerData.url} alt={photoViewerData.description || photoViewerData.name || 'Fotografía ampliada'} style={{ width: `${photoZoom * 100}%` }} />
+                  <img src={activePhotoViewerData.url} alt={activePhotoViewerData.description || activePhotoViewerData.name || 'Fotografía ampliada'} style={{ width: `${photoZoom * 100}%` }} />
                 </div>
+                {activePhotoViewerData.showDescription && activePhotoViewerData.description && (
+                  <p className="photo-viewer-caption">{activePhotoViewerData.description}</p>
+                )}
+                {activePhotoViewerData.properties && (
+                  <details className="photo-viewer-details">
+                    <summary>Ficha de la fotografía</summary>
+                    <div className="selected-photo-attributes">
+                      <div><span>Autor</span><strong>{activePhotoViewerData.properties.autor || 'No disponible'}</strong></div>
+                      <div><span>Licencia</span><strong>{activePhotoViewerData.properties.copyright || activePhotoViewerData.properties.derechos_autor || activePhotoViewerData.properties.licencia || 'No especificada'}</strong></div>
+                      {Array.isArray(activePhotoViewerData.coordinates) && (
+                        <div><span>Coordenadas (lon, lat)</span><strong>{Number(activePhotoViewerData.coordinates[0]).toFixed(6)}, {Number(activePhotoViewerData.coordinates[1]).toFixed(6)}</strong></div>
+                      )}
+                      <div><span>Fecha de captura</span><strong>{activePhotoViewerData.properties.fecha_captura || 'No disponible'}</strong></div>
+                      <div><span>Georreferenciación</span><strong>{activePhotoViewerData.properties.metodo_georreferenciacion || 'No disponible'}</strong></div>
+                      <div><span>Sistema de referencia</span><strong>{activePhotoViewerData.properties.sistema_referencia || activePhotoViewerData.properties.crs || 'No disponible'}</strong></div>
+                      <div><span>Características</span><strong>{activePhotoViewerData.properties.caracteristicas_adicionales || activePhotoViewerData.properties.descripcion_visual || 'Sin información adicional'}</strong></div>
+                    </div>
+                    {getSafeHttpsUrl(activePhotoViewerData.properties.url_fuente) && (
+                      <a className="selected-photo-source" href={getSafeHttpsUrl(activePhotoViewerData.properties.url_fuente)} target="_blank" rel="noopener noreferrer">
+                        Ver fuente original <FaExternalLinkAlt aria-hidden="true" />
+                      </a>
+                    )}
+                  </details>
+                )}
                 <footer className="photo-viewer-controls">
                   <button type="button" onClick={() => setPhotoZoom(zoom => Math.max(1, +(zoom - 0.25).toFixed(2)))} disabled={photoZoom <= 1} aria-label="Reducir zoom"><FaSearchMinus /></button>
                   <span>{Math.round(photoZoom * 100)}%</span>
                   <button type="button" onClick={() => setPhotoZoom(zoom => Math.min(4, +(zoom + 0.25).toFixed(2)))} disabled={photoZoom >= 4} aria-label="Aumentar zoom"><FaSearchPlus /></button>
                   <button type="button" className="photo-viewer-reset" onClick={() => setPhotoZoom(1)}>Restablecer</button>
+                  {Array.isArray(activePhotoViewerData.coordinates) && activePhotoViewerData.coordinates.every(Number.isFinite) && (
+                    <button
+                      type="button"
+                      className="photo-viewer-locate"
+                      onClick={() => {
+                        onLocatePhoto?.(activePhotoViewerData.coordinates);
+                        closePhotoViewer();
+                      }}
+                    >
+                      <FaMapMarkerAlt aria-hidden="true" /> Ubicar en el mapa
+                    </button>
+                  )}
+                  {activePhotoViewerData.locationAction && (
+                    <button
+                      type="button"
+                      className="photo-viewer-locate"
+                      onClick={() => {
+                        closePhotoViewer();
+                        onCloseGamePanel?.();
+                      }}
+                    >
+                      <FaMapMarkerAlt aria-hidden="true" /> Ubicar en el mapa
+                    </button>
+                  )}
                   <small>Usa los controles para examinar los detalles</small>
                 </footer>
               </div>

@@ -318,38 +318,38 @@
 @media (max-width: 640px) {
   .mode-selection-backdrop {
     align-items: end;
-    padding: 10px;
+    padding: max(6px, env(safe-area-inset-top)) 8px max(6px, env(safe-area-inset-bottom));
   }
 
   .mode-selection-window {
-    max-height: calc(100dvh - 20px);
+    max-height: calc(100dvh - max(12px, env(safe-area-inset-top) + env(safe-area-inset-bottom)));
     overflow-y: auto;
     border-radius: 20px;
   }
 
   .mode-selection-header {
-    padding: 21px 17px 14px;
+    padding: 14px 14px 10px;
   }
 
   .mode-selection-brand-mark {
-    flex-basis: 37px;
-    width: 37px;
-    height: 37px;
-    font-size: 19px;
+    flex-basis: 33px;
+    width: 33px;
+    height: 33px;
+    font-size: 17px;
   }
 
   .mode-selection-brand-name {
-    font-size: 20px;
+    font-size: 18px;
   }
 
   .mode-selection-brand-tagline {
     max-width: 185px;
-    font-size: 8px;
+    font-size: 7px;
   }
 
   .mode-language-select {
     gap: 5px;
-    min-height: 36px;
+    min-height: 32px;
     padding: 0 8px;
   }
 
@@ -359,28 +359,81 @@
   }
 
   .mode-selection-intro {
-    padding: 18px 18px 13px;
+    padding: 11px 14px 8px;
+  }
+
+  .mode-selection-intro h1 {
+    margin: 3px 0;
+    font-size: 22px;
+  }
+
+  .mode-selection-intro p {
+    font-size: 11px;
+    line-height: 1.35;
   }
 
   .mode-selection-grid {
     grid-template-columns: 1fr;
-    gap: 9px;
-    padding: 0 14px 16px;
+    gap: 6px;
+    padding: 0 10px 8px;
   }
 
   .mode-option {
-    min-height: 105px;
-    padding: 12px;
+    min-height: 0;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 10px;
+    border-radius: 12px;
+  }
+
+  .mode-option-icon {
+    flex-basis: 33px;
+    width: 33px;
+    height: 33px;
+    border-radius: 10px;
+    font-size: 16px;
+  }
+
+  .mode-option-heading strong {
+    font-size: 13px;
+  }
+
+  .mode-option-badge {
+    padding: 2px 6px;
+    font-size: 8px;
+  }
+
+  .mode-option-subtitle {
+    margin-top: 1px;
+    font-size: 10px;
+  }
+
+  .mode-option-description {
+    margin-top: 3px;
+    font-size: 9px;
+    line-height: 1.25;
+  }
+
+  .mode-option-check {
+    flex-basis: 19px;
+    width: 19px;
+    height: 19px;
+    font-size: 11px;
   }
 
   .mode-selection-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
     align-items: stretch;
     flex-direction: column;
-    gap: 12px;
-    padding: 13px 16px 17px;
+    gap: 7px;
+    padding: 8px 12px max(10px, env(safe-area-inset-bottom));
+    box-shadow: 0 -7px 15px rgba(10, 34, 41, 0.08);
   }
 
   .mode-selection-continue {
     width: 100%;
+    min-height: 42px;
   }
 }

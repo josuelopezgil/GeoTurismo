@@ -29,6 +29,8 @@ function getSafeHttpsUrl(value) {
 function RightPanel({
 
   mobilePanelOpen = false,
+  mobileGameDialogOpen = false,
+  onCloseMobileGameDialog,
 
   departamento,
   municipio,
@@ -197,7 +199,10 @@ function RightPanel({
   return (
 
     <div
-      className={`geoportal-right-panel${mobilePanelOpen ? ' mobile-open' : ''}`}
+      className={`geoportal-right-panel${mobilePanelOpen ? ' mobile-open' : ''}${mobileGameDialogOpen ? ' mobile-game-dialog-open' : ''}`}
+      role={mobileGameDialogOpen ? 'dialog' : undefined}
+      aria-modal={mobileGameDialogOpen ? true : undefined}
+      aria-label={mobileGameDialogOpen ? 'Controles de respuesta' : undefined}
       style={{
         width:
           rightPanelOpen
@@ -337,7 +342,20 @@ function RightPanel({
             gameStatus === 'playing' ? (
               <section id="expert-game-panel" role={gameMode === 'experto' ? 'tabpanel' : undefined} className={`explorer-game${travelerMode ? ' traveler-game' : ''}`} aria-label={gameMode === 'experto' ? 'Reto Experto' : travelerMode ? 'Reto Viajero' : 'Reto Explorador'}>
                 {expertVariantTabs}
-                <div className="explorer-question-progress"><span>{isExpertCollection ? `Colección · ${gameQuestionCount} destinos` : `Ronda ${roundNumber} · pregunta ${roundQuestionNumber} de ${QUESTIONS_PER_ROUND}`}</span><span>Tiempo <strong>{formatElapsedTime(questionElapsedSeconds)}</strong></span></div>
+                <div className="explorer-question-progress">
+                  <span>{isExpertCollection ? `Colección · ${gameQuestionCount} destinos` : `Ronda ${roundNumber} · pregunta ${roundQuestionNumber} de ${QUESTIONS_PER_ROUND}`}</span>
+                  <span>Tiempo <strong>{formatElapsedTime(questionElapsedSeconds)}</strong></span>
+                  {mobileGameDialogOpen && (
+                    <button
+                      type="button"
+                      className="mobile-game-dialog-close"
+                      onClick={onCloseMobileGameDialog}
+                      aria-label="Cerrar controles y volver al mapa"
+                    >
+                      <FaTimes aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
                 <button type="button" className="explorer-restart-button" onClick={onRestartGame}>Reiniciar partida</button>
                 <h2>{isExpertCollection ? 'Colección de destinos' : gameMode === 'experto' && expertVariant === 'nivel1' ? (demoPhoto?.nombre_lugar || 'Ubica el destino') : gameMode === 'experto' && expertVariant === 'nivel2' ? '¿Puedes ubicarlo?' : gameAnswerConfirmed ? 'Respuesta revisada' : '¿Dónde está este lugar?'}</h2>
                 {!gameAnswerConfirmed && <p className="explorer-game-instruction">{isExpertCollection ? 'Arrastra cada fotografía numerada hasta su ubicación y completa la colección.' : gameMode === 'experto' ? 'Arrastra la fotografía sobre el mapa y confirma su ubicación.' : 'Observa la foto y marca el lugar en el mapa.'}</p>}

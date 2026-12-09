@@ -9,7 +9,7 @@
             },
     "metadata":  {
                      "titulo":  "Catálogo de fotografías georreferenciadas del piloto GeoTurismo en Quindío",
-                     "total_fotografias":  162,
+                     "total_fotografias":  117,
                      "fuente_principal":  "Wikimedia Commons",
                      "sistema_referencia":  "WGS 84",
                      "epsg":  "4326",
@@ -30,9 +30,9 @@
                                                   "Quimbaya",
                                                   "Salento"
                                               ],
-                     "criterio":  "Se excluyeron fichas sin imagen o geometría. Los 120 registros incorporados tienen URLs de archivo válidas, coordenadas georreferenciadas en Commons, autor, licencia y tema turístico. Se añadieron fotografías de calles, miradores y sitios emblemáticos; cuando la imagen no incluye GPS, se distingue el punto de destino georreferenciado de las coordenadas de captura.",
-                     "total_registros_catalogo":  162,
-                     "total_registros_con_referencia_de_imagen":  162,
+                     "criterio":  "Se excluyeron fichas sin imagen o geometría. Las fichas incluidas tienen URLs de archivo válidas, coordenadas georreferenciadas en Commons, autor, licencia y tema turístico. Se añadieron fotografías de calles, miradores y sitios emblemáticos; cuando la imagen no incluye GPS, se distingue el punto de destino georreferenciado de las coordenadas de captura.",
+                     "total_registros_catalogo":  117,
+                     "total_registros_con_referencia_de_imagen":  117,
                      "total_registros_pendientes_de_fotografia":  0,
                      "categorias_incluidas":  [
                                                   "arquitectura_monumentos",
@@ -3210,47 +3210,6 @@
                                             "tema_turistico_id":  "arquitectura_monumentos"
                                         }
                      },
-                     {
-                         "type":  "Feature",
-                         "id":  "QGT-122",
-                         "geometry":  {
-                                          "type":  "Point",
-                                          "coordinates":  [
-                                                              -75.6756888,
-                                                              4.5350004
-                                                          ]
-                                      },
-                         "properties":  {
-                                            "id_fotografia":  "QGT-122",
-                                            "nombre_lugar":  "Animals (262559959)",
-                                            "municipio":  "Armenia",
-                                            "codigo_municipio":  "63001",
-                                            "departamento":  "Quindío",
-                                            "codigo_departamento":  "63",
-                                            "descripcion_visual":  "500px provided description: animals... [#animals ,#country ,#in ,#colombia ,#hen ,#chicken ,#rooster]",
-                                            "nombre_archivo":  "Animals (262559959).jpeg",
-                                            "url_imagen":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Animals_%28262559959%29.jpeg/960px-Animals_%28262559959%29.jpeg?utm_source=commons.wikimedia.org\u0026utm_campaign=imageinfo\u0026utm_content=thumbnail",
-                                            "url_fuente":  "https://commons.wikimedia.org/wiki/File:Animals_(262559959).jpeg",
-                                            "latitud_captura":  4.5350004,
-                                            "longitud_captura":  -75.6756888,
-                                            "latitud_objetivo":  4.5350004,
-                                            "longitud_objetivo":  -75.6756888,
-                                            "fuente":  "Wikimedia Commons",
-                                            "autor":  "Pedro Agudelo Gaona",
-                                            "licencia":  "CC BY 3.0",
-                                            "licencia_url":  "https://creativecommons.org/licenses/by/3.0",
-                                            "fecha_captura":  null,
-                                            "metodo_georreferenciacion":  "geotag_publicado_wikimedia_commons",
-                                            "metodo_clasificacion_municipal":  "cabecera_municipal_mas_cercana",
-                                            "estado":  "metadatos_imagen_y_licencia_verificados",
-                                            "crs":  "EPSG:4326",
-                                            "sistema_referencia":  "WGS 84",
-                                            "orden_coordenadas":  "longitud, latitud",
-                                            "nota_validacion":  "Coordenada tomada del geotag publicado por Wikimedia Commons. Municipio asignado por proximidad a la cabecera municipal; revisar el límite administrativo para validación territorial estricta. Consultar la ficha fuente para atribución y condiciones de licencia.",
-                                            "tema_turistico_id":  "naturaleza_paisajes"
-                                        }
-                     },
-
                      {
                          "type":  "Feature",
                          "id":  "QGT-124",

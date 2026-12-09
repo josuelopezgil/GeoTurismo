@@ -50,6 +50,28 @@ function safeHttpsUrl(value) {
   }
 }
 
+function createAnswerArcCoordinates(map, startCoordinates, endCoordinates) {
+  const start = map.project(startCoordinates);
+  const end = map.project(endCoordinates);
+  const dx = end.x - start.x;
+  const dy = end.y - start.y;
+  const distance = Math.hypot(dx, dy);
+  if (distance < 2) return [];
+
+  const control = {
+    x: (start.x + end.x) / 2,
+    y: (start.y + end.y) / 2 - Math.min(120, Math.max(12, distance * 0.2))
+  };
+  const steps = 40;
+  return Array.from({ length: steps + 1 }, (_, index) => {
+    const t = index / steps;
+    const inverseT = 1 - t;
+    const x = inverseT ** 2 * start.x + 2 * inverseT * t * control.x + t ** 2 * end.x;
+    const y = inverseT ** 2 * start.y + 2 * inverseT * t * control.y + t ** 2 * end.y;
+    return map.unproject([x, y]).toArray();
+  });
+}
+
 function createPhotoMarker(properties, onActivate) {
   const marker = document.createElement('button');
   marker.type = 'button';
@@ -457,6 +479,69 @@ function MapView({
 
     return () => marker.remove();
   }, [gameSelection, mapReady]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady || !gameSelection || !correctGameCoordinates) return undefined;
+
+    const arcCoordinates = createAnswerArcCoordinates(map, gameSelection, correctGameCoordinates);
+    if (arcCoordinates.length < 2) return undefined;
+
+    const sourceId = 'explorer-answer-arc-source';
+    const outlineLayerId = 'explorer-answer-arc-outline';
+    const lineLayerId = 'explorer-answer-arc';
+    const arcFeature = {
+      type: 'Feature',
+      properties: {},
+      geometry: {
+        type: 'LineString',
+        coordinates: arcCoordinates
+      }
+    };
+
+    map.addSource(sourceId, { type: 'geojson', data: arcFeature });
+    map.addLayer({
+      id: outlineLayerId,
+      type: 'line',
+      source: sourceId,
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': '#073344', 'line-width': 8, 'line-opacity': 0.9 }
+    });
+    map.addLayer({
+      id: lineLayerId,
+      type: 'line',
+      source: sourceId,
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': '#00d9f5', 'line-width': 4, 'line-opacity': 0.98 }
+    });
+
+    const bounds = arcCoordinates.reduce((result, [longitude, latitude]) => ({
+      minLongitude: Math.min(result.minLongitude, longitude),
+      minLatitude: Math.min(result.minLatitude, latitude),
+      maxLongitude: Math.max(result.maxLongitude, longitude),
+      maxLatitude: Math.max(result.maxLatitude, latitude)
+    }), {
+      minLongitude: Infinity,
+      minLatitude: Infinity,
+      maxLongitude: -Infinity,
+      maxLatitude: -Infinity
+    });
+    const isMobileViewport = window.matchMedia('(max-width: 900px)').matches;
+    const padding = isMobileViewport
+      ? { top: 124, right: 32, bottom: 116, left: 32 }
+      : { top: 56, right: 64, bottom: 56, left: 64 };
+    map.fitBounds(
+      [[bounds.minLongitude, bounds.minLatitude], [bounds.maxLongitude, bounds.maxLatitude]],
+      { padding, maxZoom: 14, duration: 900 }
+    );
+
+    return () => {
+      if (!map.isStyleLoaded()) return;
+      if (map.getLayer(lineLayerId)) map.removeLayer(lineLayerId);
+      if (map.getLayer(outlineLayerId)) map.removeLayer(outlineLayerId);
+      if (map.getSource(sourceId)) map.removeSource(sourceId);
+    };
+  }, [correctGameCoordinates, gameSelection, mapReady]);
 
   useEffect(() => {
     const map = mapRef.current;

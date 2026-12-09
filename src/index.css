@@ -103,13 +103,26 @@ html {
 }
 
 .explorer-answer-marker {
+  position: relative;
   width: 23px;
   height: 23px;
   border: 3px solid #fff;
   border-radius: 50% 50% 50% 0;
-  background: #f47a32;
-  box-shadow: 0 2px 9px rgba(27, 48, 51, .4), 0 0 0 3px rgba(244, 122, 50, .24);
+  background: #f05b3f;
+  box-shadow: 0 2px 9px rgba(27, 48, 51, .4), 0 0 0 3px rgba(240, 91, 63, .24);
   transform: rotate(-45deg);
+}
+
+.explorer-answer-marker::after {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff;
+  content: '';
+  transform: rotate(45deg);
 }
 
 .explorer-correct-marker {
@@ -275,6 +288,39 @@ html {
     display: flex !important;
     background: rgba(255, 255, 255, 0.94) !important;
     backdrop-filter: blur(5px);
+  }
+
+  .geoportal-layout.mobile-game-dialog-active .mobile-map-nav {
+    display: none !important;
+  }
+
+  .geoportal-right-panel.mobile-game-dialog-open {
+    position: fixed !important;
+    top: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: 50% !important;
+    width: min(440px, calc(100vw - 24px)) !important;
+    min-width: 0 !important;
+    max-width: 440px !important;
+    height: auto !important;
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+    transform: translate(-50%, -50%) !important;
+    overflow: hidden;
+    border-radius: 18px !important;
+    box-shadow: 0 22px 65px rgba(5, 28, 38, .36) !important;
+    z-index: 145 !important;
+  }
+
+  .geoportal-right-panel.mobile-game-dialog-open > :first-child {
+    display: none !important;
+  }
+
+  .geoportal-right-panel.mobile-game-dialog-open .right-panel-content {
+    width: 100%;
+    min-height: 0;
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow-y: auto !important;
   }
 
   .sidebar-collapse-button,

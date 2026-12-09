@@ -10,6 +10,7 @@ import { GEOGRAPHIC_LEVELS } from './config/GeographicLevels';
 import { BASEMAPS } from './config/basemaps';
 import { calculateQuestionScore, QUESTIONS_PER_ROUND } from './config/scoring';
 import { calculateDistanceMeters } from './utils/geography';
+import { selectQuestions } from './utils/gameQuestions';
 import { getInitialLanguage, saveLanguage, translate } from './i18n';
 import tourismThemeCatalog from '../json/temas_turisticos.json';
 
@@ -34,6 +35,7 @@ function App() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [rightPanelOpen, setRightPanelOpen] = useState(true);
   const [mobilePanel, setMobilePanel] = useState(null);
+  const [mobileGameDialogOpen, setMobileGameDialogOpen] = useState(false);
   const [sidebarPanel, setSidebarPanel] = useState('ubicacion');
   const [showHelp, setShowHelp] = useState(false);
   const [selectedPhoto, setSelectedPhoto] = useState(null);
@@ -52,6 +54,7 @@ function App() {
   const [gameStatus, setGameStatus] = useState('idle');
   const [questionElapsedSeconds, setQuestionElapsedSeconds] = useState(0);
   const questionStartedAtRef = useRef(null);
+  const previousGameQuestionsRef = useRef([]);
   const [showPhotoHints, setShowPhotoHints] = useState(false);
   const [selectedThemeId, setSelectedThemeId] = useState(DEFAULT_THEME_ID);
   const [basemap, setBasemap] = useState('callejero');
@@ -165,26 +168,19 @@ function App() {
     return () => window.clearInterval(timerId);
   }, [activeGameMode, currentQuestionIndex, gameAnswerConfirmed, gameStatus]);
 
-  const createQuestionSet = (previousQuestions, count = 1) => {
-    if (!photoCatalog.length) return [];
-    const previousIds = new Set(previousQuestions.map(question => question.id));
-    let source = photoCatalog.filter(question => !previousIds.has(question.id));
-    if (!source.length) {
-      const previousId = previousQuestions.at(-1)?.id;
-      source = photoCatalog.filter(question => question.id !== previousId);
-    }
-    if (!source.length) source = photoCatalog;
-    const shuffled = [...source];
-    for (let index = shuffled.length - 1; index > 0; index -= 1) {
-      const swapIndex = Math.floor(Math.random() * (index + 1));
-      [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
-    }
-    return shuffled.slice(0, count);
-  };
-
   const startNewGame = (previousQuestions, mode = selectedMode, variant = expertVariant) => {
     const collectionMode = mode === 'experto' && variant === 'coleccion';
-    const questions = createQuestionSet(previousQuestions, collectionMode ? EXPERT_COLLECTION_SIZE : 1);
+    const previousGameQuestions = previousQuestions.length
+      ? previousQuestions
+      : previousGameQuestionsRef.current;
+    const questionCount = collectionMode ? EXPERT_COLLECTION_SIZE : 1;
+    let questions = selectQuestions(photoCatalog, previousGameQuestions, questionCount);
+    if (!questions.length) {
+      previousGameQuestionsRef.current = [];
+      questions = selectQuestions(photoCatalog, [], questionCount);
+    } else {
+      previousGameQuestionsRef.current = previousGameQuestions;
+    }
     questionStartedAtRef.current = Date.now();
     setGameQuestions(questions);
     setCurrentQuestionIndex(0);
@@ -219,6 +215,11 @@ function App() {
     setGameSelection(coordinates);
     setGameAnswerConfirmed(false);
     setCorrectGameCoordinates(null);
+    if (window.matchMedia('(max-width: 900px)').matches) {
+      setRightPanelOpen(true);
+      setMobilePanel('results');
+      setMobileGameDialogOpen(true);
+    }
   };
 
   const handleConfirmGameAnswer = coordinates => {
@@ -247,12 +248,23 @@ function App() {
       }
     ]);
     setGameAnswerConfirmed(true);
+    if (window.matchMedia('(max-width: 900px)').matches) {
+      setMobileGameDialogOpen(false);
+      setMobilePanel(null);
+    }
   };
 
   const handleContinueQuestion = () => {
     if (selectedMode === 'experto' && expertVariant === 'coleccion') return;
-    const nextQuestion = createQuestionSet(gameQuestions)[0];
-    if (!nextQuestion) return;
+    const nextQuestion = selectQuestions(photoCatalog, [
+      ...previousGameQuestionsRef.current,
+      ...gameQuestions
+    ])[0];
+    if (!nextQuestion) {
+      previousGameQuestionsRef.current = gameQuestions;
+      setGameStatus('finished');
+      return;
+    }
     setGameQuestions(questions => [...questions, nextQuestion]);
     setCurrentQuestionIndex(index => index + 1);
     setGameSelection(null);
@@ -289,9 +301,13 @@ function App() {
     setGameAnswerConfirmed(true);
   };
 
-  const handleFinishGame = () => setGameStatus('finished');
+  const handleFinishGame = () => {
+    previousGameQuestionsRef.current = gameQuestions;
+    setGameStatus('finished');
+  };
 
   const handleExitGame = () => {
+    previousGameQuestionsRef.current = gameQuestions;
     setSelectedMode(null);
     setGameQuestions([]);
     setGameResults([]);
@@ -304,6 +320,7 @@ function App() {
     setGameAnswerConfirmed(false);
     setGameStatus('idle');
     setMobilePanel(null);
+    setMobileGameDialogOpen(false);
   };
 
   const handleGoHome = () => {
@@ -316,12 +333,14 @@ function App() {
     setExpertPhotoPreview(null);
     setShowModeSelection(true);
     setMobilePanel(null);
+    setMobileGameDialogOpen(false);
   };
 
   const handleEnterSelectedMode = () => {
     if (['viajero', 'explorador', 'experto'].includes(selectedMode)) startNewGame(gameQuestions, selectedMode, expertVariant);
     setSelectedPhoto(null);
     setShowModeSelection(false);
+    setMobileGameDialogOpen(false);
     if (selectedMode !== 'viajero') setShowPhotoHints(false);
     if (['viajero', 'explorador', 'experto'].includes(selectedMode) && window.matchMedia('(max-width: 900px)').matches) {
       setRightPanelOpen(true);
@@ -331,7 +350,7 @@ function App() {
 
   return (
     <div
-      className="geoportal-layout"
+      className={`geoportal-layout${mobileGameDialogOpen ? ' mobile-game-dialog-active' : ''}`}
       style={{
         display: 'flex',
         width: '100%',
@@ -448,17 +467,25 @@ function App() {
         </nav>
       </header>
 
-      {mobilePanel && (
+      {(mobilePanel || mobileGameDialogOpen) && (
         <button
           className="mobile-panel-backdrop"
           type="button"
-          aria-label="Cerrar panel y volver al mapa"
-          onClick={() => setMobilePanel(null)}
+          aria-label={mobileGameDialogOpen ? 'Cerrar controles y volver al mapa' : 'Cerrar panel y volver al mapa'}
+          onClick={() => {
+            setMobileGameDialogOpen(false);
+            setMobilePanel(null);
+          }}
         />
       )}
 
       <RightPanel
-        mobilePanelOpen={mobilePanel === 'results'}
+        mobilePanelOpen={mobilePanel === 'results' || mobileGameDialogOpen}
+        mobileGameDialogOpen={mobileGameDialogOpen}
+        onCloseMobileGameDialog={() => {
+          setMobileGameDialogOpen(false);
+          setMobilePanel(null);
+        }}
         departamento={departamento}
         municipio={municipio}
         nombreDepartamento={nombreDepartamento}
@@ -501,8 +528,13 @@ function App() {
           setGameSelection(null);
           setGameAnswerConfirmed(false);
           setCorrectGameCoordinates(null);
+          setMobileGameDialogOpen(false);
+          setMobilePanel(null);
         }}
-        onCloseGamePanel={() => setMobilePanel(null)}
+        onCloseGamePanel={() => {
+          setMobileGameDialogOpen(false);
+          setMobilePanel(null);
+        }}
       />
 
       <nav className="mobile-map-nav" aria-label={translate(language, 'mobileNav.ariaLabel')}>

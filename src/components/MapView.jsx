@@ -35,42 +35,13 @@ import * as navigationManager from "../managers/NavigationManager";
 import selectionManager from "../managers/SelectionManager";
 import popupManager from "../managers/PopupManager";
 import { getLayerConfig } from "../config/GeographicLevels";
+import { getOptimizedPhotoUrl } from "../utils/photoUrls";
+import { createAnswerArcCoordinates } from "../utils/answerArc";
 
 
 // Keep diagnostic arguments out of the browser console. Logging complete
 // centroid collections there makes DevTools retain a second copy of them.
 const debugLog = () => {};
-
-function safeHttpsUrl(value) {
-  try {
-    const url = new URL(value);
-    return url.protocol === 'https:' ? url.href : null;
-  } catch {
-    return null;
-  }
-}
-
-function createAnswerArcCoordinates(map, startCoordinates, endCoordinates) {
-  const start = map.project(startCoordinates);
-  const end = map.project(endCoordinates);
-  const dx = end.x - start.x;
-  const dy = end.y - start.y;
-  const distance = Math.hypot(dx, dy);
-  if (distance < 2) return [];
-
-  const control = {
-    x: (start.x + end.x) / 2,
-    y: (start.y + end.y) / 2 - Math.min(120, Math.max(12, distance * 0.2))
-  };
-  const steps = 40;
-  return Array.from({ length: steps + 1 }, (_, index) => {
-    const t = index / steps;
-    const inverseT = 1 - t;
-    const x = inverseT ** 2 * start.x + 2 * inverseT * t * control.x + t ** 2 * end.x;
-    const y = inverseT ** 2 * start.y + 2 * inverseT * t * control.y + t ** 2 * end.y;
-    return map.unproject([x, y]).toArray();
-  });
-}
 
 function createPhotoMarker(properties, onActivate) {
   const marker = document.createElement('button');
@@ -79,12 +50,13 @@ function createPhotoMarker(properties, onActivate) {
   marker.setAttribute('aria-label', `Ver fotografía: ${properties.nombre_lugar || 'lugar turístico'}`);
   marker.title = properties.nombre_lugar || 'Fotografía georreferenciada';
 
-  const imageUrl = safeHttpsUrl(properties.url_imagen);
+  const imageUrl = getOptimizedPhotoUrl(properties.url_imagen, 128);
   if (imageUrl) {
     const image = document.createElement('img');
     image.src = imageUrl;
     image.alt = '';
     image.loading = 'lazy';
+    image.decoding = 'async';
     image.referrerPolicy = 'no-referrer';
     image.onerror = () => {
       image.remove();
@@ -403,11 +375,13 @@ function MapView({
     markerElement.className = 'expert-drag-photo-marker';
     markerElement.setAttribute('role', 'img');
     markerElement.setAttribute('aria-label', 'Arrastra esta fotografía al destino en el mapa');
-    const imageUrl = safeHttpsUrl(properties.url_imagen);
+    const imageUrl = getOptimizedPhotoUrl(properties.url_imagen, 160);
     if (imageUrl) {
       const image = document.createElement('img');
       image.src = imageUrl;
       image.alt = '';
+      image.loading = 'lazy';
+      image.decoding = 'async';
       image.draggable = false;
       image.referrerPolicy = 'no-referrer';
       markerElement.appendChild(image);
@@ -433,11 +407,13 @@ function MapView({
       markerElement.className = 'expert-drag-photo-marker is-collection';
       markerElement.setAttribute('role', 'img');
       markerElement.setAttribute('aria-label', `Arrastra la fotografía ${index + 1} al destino en el mapa`);
-      const imageUrl = safeHttpsUrl(properties.url_imagen);
+      const imageUrl = getOptimizedPhotoUrl(properties.url_imagen, 128);
       if (imageUrl) {
         const image = document.createElement('img');
         image.src = imageUrl;
         image.alt = '';
+        image.loading = 'lazy';
+        image.decoding = 'async';
         image.draggable = false;
         image.referrerPolicy = 'no-referrer';
         markerElement.appendChild(image);
@@ -483,65 +459,122 @@ function MapView({
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady || !gameSelection || !correctGameCoordinates) return undefined;
-
-    const arcCoordinates = createAnswerArcCoordinates(map, gameSelection, correctGameCoordinates);
-    if (arcCoordinates.length < 2) return undefined;
+    const projectedStart = map.project(gameSelection);
+    const projectedEnd = map.project(correctGameCoordinates);
+    if (Math.hypot(projectedEnd.x - projectedStart.x, projectedEnd.y - projectedStart.y) < 2) {
+      return undefined;
+    }
 
     const sourceId = 'explorer-answer-arc-source';
     const outlineLayerId = 'explorer-answer-arc-outline';
     const lineLayerId = 'explorer-answer-arc';
-    const arcFeature = {
-      type: 'Feature',
-      properties: {},
-      geometry: {
-        type: 'LineString',
-        coordinates: arcCoordinates
-      }
-    };
-
-    map.addSource(sourceId, { type: 'geojson', data: arcFeature });
-    map.addLayer({
-      id: outlineLayerId,
-      type: 'line',
-      source: sourceId,
-      layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': '#073344', 'line-width': 8, 'line-opacity': 0.9 }
-    });
-    map.addLayer({
-      id: lineLayerId,
-      type: 'line',
-      source: sourceId,
-      layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': '#00d9f5', 'line-width': 4, 'line-opacity': 0.98 }
-    });
-
-    const bounds = arcCoordinates.reduce((result, [longitude, latitude]) => ({
-      minLongitude: Math.min(result.minLongitude, longitude),
-      minLatitude: Math.min(result.minLatitude, latitude),
-      maxLongitude: Math.max(result.maxLongitude, longitude),
-      maxLatitude: Math.max(result.maxLatitude, latitude)
-    }), {
-      minLongitude: Infinity,
-      minLatitude: Infinity,
-      maxLongitude: -Infinity,
-      maxLatitude: -Infinity
-    });
     const isMobileViewport = window.matchMedia('(max-width: 900px)').matches;
     const padding = isMobileViewport
-      ? { top: 124, right: 32, bottom: 116, left: 32 }
-      : { top: 56, right: 64, bottom: 56, left: 64 };
+      ? { top: 200, right: 32, bottom: 116, left: 32 }
+      : { top: 200, right: 64, bottom: 56, left: 64 };
+    const minLongitude = Math.min(gameSelection[0], correctGameCoordinates[0]);
+    const minLatitude = Math.min(gameSelection[1], correctGameCoordinates[1]);
+    const maxLongitude = Math.max(gameSelection[0], correctGameCoordinates[0]);
+    const maxLatitude = Math.max(gameSelection[1], correctGameCoordinates[1]);
+    const routeColor = {
+      precise: '#20b978',
+      close: '#efa91e',
+      incorrect: '#e74a5b'
+    }[gameAnswerOutcome] || '#00c6e8';
+    let disposed = false;
+    let arcRendered = false;
+    let animationFrame = null;
+    let flowMarker = null;
+
+    const renderArc = () => {
+      if (disposed || arcRendered || !map.isStyleLoaded()) return;
+
+      const arcCoordinates = createAnswerArcCoordinates(map, gameSelection, correctGameCoordinates);
+      if (arcCoordinates.length < 2) return;
+      arcRendered = true;
+      map.off('moveend', renderArc);
+
+      const arcFeature = {
+        type: 'Feature',
+        properties: {},
+        geometry: {
+          type: 'LineString',
+          coordinates: arcCoordinates
+        }
+      };
+      map.addSource(sourceId, { type: 'geojson', data: arcFeature });
+      map.addLayer({
+        id: outlineLayerId,
+        type: 'line',
+        source: sourceId,
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#073344', 'line-width': 8, 'line-opacity': 0.9 }
+      });
+      map.addLayer({
+        id: lineLayerId,
+        type: 'line',
+        source: sourceId,
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': routeColor, 'line-width': 4, 'line-opacity': 0.98 }
+      });
+
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      const flowElement = document.createElement('div');
+      flowElement.className = 'explorer-answer-flow';
+      flowElement.setAttribute('aria-hidden', 'true');
+      flowElement.style.setProperty('--answer-flow-color', routeColor);
+      flowMarker = new maplibregl.Marker({ element: flowElement, anchor: 'center' })
+        .setLngLat(arcCoordinates[0])
+        .addTo(map);
+
+      const cycleDuration = 1800;
+      const cycleCount = 3;
+      let animationStartedAt = null;
+      const animateFlow = timestamp => {
+        if (disposed || !flowMarker) return;
+        if (animationStartedAt === null) animationStartedAt = timestamp;
+        const elapsed = timestamp - animationStartedAt;
+        if (elapsed >= cycleDuration * cycleCount) {
+          flowMarker.remove();
+          flowMarker = null;
+          return;
+        }
+
+        const progress = (elapsed % cycleDuration) / cycleDuration;
+        const pathPosition = progress * (arcCoordinates.length - 1);
+        const startIndex = Math.floor(pathPosition);
+        const segmentProgress = pathPosition - startIndex;
+        const start = arcCoordinates[startIndex];
+        const end = arcCoordinates[Math.min(startIndex + 1, arcCoordinates.length - 1)];
+        flowMarker.setLngLat([
+          start[0] + (end[0] - start[0]) * segmentProgress,
+          start[1] + (end[1] - start[1]) * segmentProgress
+        ]);
+        animationFrame = window.requestAnimationFrame(animateFlow);
+      };
+      animationFrame = window.requestAnimationFrame(animateFlow);
+    };
+
+    map.once('moveend', renderArc);
     map.fitBounds(
-      [[bounds.minLongitude, bounds.minLatitude], [bounds.maxLongitude, bounds.maxLatitude]],
+      [[minLongitude, minLatitude], [maxLongitude, maxLatitude]],
       { padding, maxZoom: 14, duration: 900 }
     );
+    if (!map.isMoving()) renderArc();
 
     return () => {
-      if (!map.isStyleLoaded()) return;
-      if (map.getLayer(lineLayerId)) map.removeLayer(lineLayerId);
-      if (map.getLayer(outlineLayerId)) map.removeLayer(outlineLayerId);
-      if (map.getSource(sourceId)) map.removeSource(sourceId);
+      disposed = true;
+      map.off('moveend', renderArc);
+      if (animationFrame !== null) window.cancelAnimationFrame(animationFrame);
+      flowMarker?.remove();
+      if (map.isStyleLoaded()) {
+        if (map.getLayer(lineLayerId)) map.removeLayer(lineLayerId);
+        if (map.getLayer(outlineLayerId)) map.removeLayer(outlineLayerId);
+        if (map.getSource(sourceId)) map.removeSource(sourceId);
+      }
     };
-  }, [correctGameCoordinates, gameSelection, mapReady]);
+  }, [correctGameCoordinates, gameAnswerOutcome, gameSelection, mapReady]);
 
   useEffect(() => {
     const map = mapRef.current;

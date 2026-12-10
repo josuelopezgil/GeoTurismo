@@ -15,10 +15,10 @@
       ], "note": "Cada modalidad tiene su estilo y sus reglas de puntuación. ¡Elige la que más se parece a ti!" },
       { "id": "como-jugar", "label": "Así se juega", "icon": "🎮", "intro": "Una foto, un mapa y una pregunta: ¿dónde crees que es? Sigue estos pasos y convierte tu intuición en una gran exploración.", "blocks": [
         { "title": "1 · Escoge tu aventura", "text": "Elige modalidad e idioma. Así sabrás qué tipo de desafío te espera." },
-        { "title": "2 · Mira como detective", "text": "Busca pistas en la foto y lee la información del reto. En Viajero puedes activar miniaturas de fotografías para orientarte." },
+        { "title": "2 · Mira como detective", "text": "Busca pistas en la foto y lee la información del reto. Puedes revelar hasta dos pistas —municipio y descripción visual—; cada una reduce tu puntaje y verás el costo antes de usarla. En Viajero también puedes activar miniaturas de fotografías para orientarte." },
         { "title": "3 · Marca tu apuesta", "text": "Explora el mapa. Cuando encuentres el sitio que parece correcto, tócalo o haz clic para marcar tu respuesta." },
-        { "title": "4 · Mide qué tan cerca estuviste", "text": "Compara tu punto con la ubicación correcta y descubre la distancia y los puntos. Verde: menos de 300 m. Naranja: de 300 a 1.000 m. Rojo: más de 1.000 m; a esa distancia no sumas puntos por precisión." },
-        { "title": "5 · Suma y sigue", "text": "Tu puntaje crece con cada reto. Después de ver la respuesta, decide si quieres probar otra ubicación o terminar y revisar tus puntos y aciertos." },
+        { "title": "4 · Mide qué tan cerca estuviste", "text": "Compara tu punto con la ubicación correcta y descubre la distancia y los puntos. Verde: menos de 300 m. Naranja: de 300 a 1.000 m. Rojo: más de 1.000 m; a esa distancia no sumas puntos por precisión. Dos o más aciertos consecutivos bajo 300 m también suman un bono de racha." },
+        { "title": "5 · Suma y sigue", "text": "Tu puntaje crece con cada reto. Al guardar el resultado puedes conservar logros por nuevos municipios y ganar insignias por cada ubicación a menos de 300 m. Después de ver la respuesta, decide si quieres probar otra ubicación o terminar y revisar tus puntos y aciertos." },
         { "title": "6 · Convierte el reto en un plan", "text": "Si hay una ficha disponible, descubre más sobre el sitio. Usa «Cómo llegar» para iniciar una ruta hacia sus coordenadas." }
       ], "note": "¡Cada segundo cuenta! El tiempo también influye en el puntaje, según las reglas de la modalidad." },
       { "id": "clasificaciones", "label": "Clasificaciones", "icon": "🏆", "intro": "¿Subiste tu mejor puntaje? Las clasificaciones te ayudan a ver tu avance y compararlo con otros jugadores en desafíos del mismo estilo.", "blocks": [
@@ -120,10 +120,10 @@
       ], "note": "Cada modalidade tem seu estilo e suas regras de pontuação. Escolha a que combina com você!" },
       { "id": "como-jugar", "label": "Como jogar", "icon": "🎮", "intro": "Uma foto, um mapa e uma pergunta: onde você acha que fica? Siga estes passos e transforme sua intuição em exploração.", "blocks": [
         { "title": "1 · Escolha sua aventura", "text": "Escolha uma modalidade e um idioma para saber qual desafio espera por você." },
-        { "title": "2 · Observe como detetive", "text": "Procure pistas na foto e leia os detalhes do desafio. No Viajante, você pode ativar miniaturas para se orientar." },
+        { "title": "2 · Observe como detetive", "text": "Procure pistas na foto e leia os detalhes do desafio. Você pode revelar até duas pistas —município e descrição visual—; cada uma reduz sua pontuação e o custo aparece antes de usar. No Viajante, também é possível ativar miniaturas para se orientar." },
         { "title": "3 · Marque seu palpite", "text": "Explore o mapa. Toque ou clique no lugar que parece correto para marcar sua resposta." },
-        { "title": "4 · Veja quão perto chegou", "text": "Compare seu ponto com a localização correta para ver a distância e a pontuação. Verde: menos de 300 m. Laranja: de 300 a 1.000 m. Vermelho: mais de 1.000 m; sem pontos de precisão nessa distância." },
-        { "title": "5 · Some pontos e continue", "text": "Sua pontuação cresce a cada desafio. Depois de ver a resposta, escolha outro lugar ou termine para revisar seus pontos e acertos." },
+        { "title": "4 · Veja quão perto chegou", "text": "Compare seu ponto com a localização correta para ver a distância e a pontuação. Verde: menos de 300 m. Laranja: de 300 a 1.000 m. Vermelho: mais de 1.000 m; sem pontos de precisão nessa distância. Dois ou mais acertos consecutivos abaixo de 300 m também geram bônus de sequência." },
+        { "title": "5 · Some pontos e continue", "text": "Sua pontuação cresce a cada desafio. Ao salvar o resultado, você pode guardar conquistas por novos municípios e ganhar medalhas por cada localização a menos de 300 m. Depois de ver a resposta, escolha outro lugar ou termine para revisar seus pontos e acertos." },
         { "title": "6 · Transforme o desafio em passeio", "text": "Se houver uma ficha, conheça melhor o lugar. Use “Como chegar” para iniciar uma rota até as coordenadas." }
       ], "note": "Cada segundo conta! O tempo de resposta também influencia a pontuação conforme as regras da modalidade." },
       { "id": "clasificaciones", "label": "Classificações", "icon": "🏆", "intro": "Bateu seu melhor resultado? As classificações ajudam a acompanhar seu progresso e comparar resultados com jogadores do mesmo desafio.", "blocks": [

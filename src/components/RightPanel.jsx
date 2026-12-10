@@ -15,7 +15,15 @@ import {
 
 import './RightPanel.css';
 import { calculateDistanceMeters, formatDistance, formatElapsedTime } from '../utils/geography';
-import { QUESTIONS_PER_ROUND, SCORING_WEIGHTS } from '../config/scoring';
+import { getOptimizedPhotoUrl } from '../utils/photoUrls';
+import { getHintPenaltyPoints, SCORING_WEIGHTS } from '../config/scoring';
+import { getProgressiveHints } from '../utils/gameHints';
+
+const RECENT_GAME_MODES = [
+  { mode: 'viajero', label: 'Viajero' },
+  { mode: 'explorador', label: 'Explorador' },
+  { mode: 'experto', label: 'Experto' }
+];
 
 function getSafeHttpsUrl(value) {
   try {
@@ -24,6 +32,41 @@ function getSafeHttpsUrl(value) {
   } catch {
     return null;
   }
+}
+
+function ProgressiveHintControl({
+  question,
+  hintCount = 0,
+  gameMode,
+  onReveal,
+  compact = false
+}) {
+  const hints = getProgressiveHints(question);
+  const revealedCount = Math.min(hintCount, hints.length);
+  const currentPenalty = getHintPenaltyPoints(gameMode, revealedCount) || 0;
+  const nextPenalty = revealedCount < hints.length
+    ? getHintPenaltyPoints(gameMode, revealedCount + 1) - currentPenalty
+    : 0;
+
+  return (
+    <section className={`game-progressive-hints${compact ? ' is-compact' : ''}`} aria-label="Pistas progresivas">
+      {revealedCount > 0 && (
+        <ol aria-live="polite">
+          {hints.slice(0, revealedCount).map(hint => (
+            <li key={hint.label}><strong>{hint.label}:</strong> {hint.text}</li>
+          ))}
+        </ol>
+      )}
+      {revealedCount === 0 && <small>Las pistas son opcionales y reducen el puntaje de este reto.</small>}
+      {revealedCount < hints.length ? (
+        <button type="button" onClick={onReveal}>
+          Ver pista: {hints[revealedCount].label} (−{nextPenalty} pts)
+        </button>
+      ) : (
+        <small>Usaste {revealedCount} pistas · descuento: −{currentPenalty} pts</small>
+      )}
+    </section>
+  );
 }
 
 function RightPanel({
@@ -61,10 +104,18 @@ function RightPanel({
   gameStatus = 'idle',
   challengeQuestion = null,
   questionNumber = 1,
-  roundNumber = 1,
-  roundQuestionNumber = 1,
+  questionsPerGame = 3,
   questionElapsedSeconds = 0,
   gameResults = [],
+  hintsByQuestion = {},
+  onRevealNextHint,
+  savedGameRecord = null,
+  recentGamesByMode = {},
+  pendingGameRecord = null,
+  playerNameInput = '',
+  onPlayerNameChange,
+  onSaveGameResult,
+  gameHistorySaveFailed = false,
   gameSelection = null,
   gameAnswerConfirmed = false,
   onConfirmGameAnswer,
@@ -87,10 +138,14 @@ function RightPanel({
   const travelerMode = gameMode === 'viajero';
   const isExpertCollection = gameMode === 'experto' && expertVariant === 'coleccion';
   const expertVariantLabel = { nivel1: 'Nivel 1 - nombre y foto', nivel2: 'Nivel 2 - solo foto', coleccion: 'Nivel 3 - colección' }[expertVariant] || expertVariant;
+  const gameModeLabel = { viajero: 'Viajero', explorador: 'Explorador', experto: 'Experto' }[gameMode] || 'partida';
+  const achievementsEarned = savedGameRecord?.achievementsEarned || {};
+  const newMunicipalities = Array.isArray(achievementsEarned.municipalities) ? achievementsEarned.municipalities : [];
+  const achievementsProgress = savedGameRecord?.achievementsProgress || {};
   const scoringWeights = SCORING_WEIGHTS[gameMode] || SCORING_WEIGHTS.explorador;
-  const challengeImageUrl = getSafeHttpsUrl(demoPhoto?.url_imagen);
+  const challengeImageUrl = getOptimizedPhotoUrl(demoPhoto?.url_imagen, 640);
   const selectedPhotoProperties = selectedPhoto?.properties;
-  const selectedPhotoImageUrl = getSafeHttpsUrl(selectedPhotoProperties?.url_imagen);
+  const selectedPhotoImageUrl = getOptimizedPhotoUrl(selectedPhotoProperties?.url_imagen, 640);
   const correctCoordinates = challengeQuestion?.correctCoordinates || null;
   const hasValidDemoTarget = correctCoordinates?.every(Number.isFinite) ?? false;
   const answerDistance = gameSelection && hasValidDemoTarget
@@ -100,6 +155,10 @@ function RightPanel({
   const totalElapsedSeconds = gameResults.reduce((total, result) => total + (result.elapsedSeconds || 0), 0);
   const totalPoints = gameResults.reduce((total, result) => total + (result.points || 0), 0);
   const correctAnswers = gameResults.filter(result => result.isCorrect).length;
+  const totalHintsUsed = gameResults.reduce((total, result) => total + (result.hintsUsed || 0), 0);
+  const totalHintPenaltyPoints = gameResults.reduce((total, result) => total + (result.hintPenaltyPoints || 0), 0);
+  const totalStreakPoints = gameResults.reduce((total, result) => total + (result.streakPoints || 0), 0);
+  const bestStreak = gameResults.reduce((best, result) => Math.max(best, result.streakCount || 0), 0);
   const scoredMaxPerQuestion = scoringWeights.precision + scoringWeights.tiempo;
   const collectionComplete = expertCollectionQuestions.length > 0
     && expertCollectionQuestions.every(question => expertCollectionPlacements[question.id]);
@@ -141,7 +200,7 @@ function RightPanel({
     ? createChallengePhotoViewerData(true)
     : null;
   const expertPreviewProperties = expertPhotoPreview?.properties;
-  const expertPreviewUrl = getSafeHttpsUrl(expertPreviewProperties?.url_imagen);
+  const expertPreviewUrl = getOptimizedPhotoUrl(expertPreviewProperties?.url_imagen, 640);
   const expertPreviewViewerData = expertPreviewProperties && expertPreviewUrl
     ? {
       url: expertPreviewUrl,
@@ -202,7 +261,13 @@ function RightPanel({
       className={`geoportal-right-panel${mobilePanelOpen ? ' mobile-open' : ''}${mobileGameDialogOpen ? ' mobile-game-dialog-open' : ''}`}
       role={mobileGameDialogOpen ? 'dialog' : undefined}
       aria-modal={mobileGameDialogOpen ? true : undefined}
-      aria-label={mobileGameDialogOpen ? 'Controles de respuesta' : undefined}
+      aria-label={mobileGameDialogOpen
+        ? gameStatus === 'finished'
+          ? 'Resultados de la partida'
+          : gameAnswerConfirmed
+            ? 'Resultado de la respuesta'
+            : 'Confirmar ubicación'
+        : undefined}
       style={{
         width:
           rightPanelOpen
@@ -343,7 +408,7 @@ function RightPanel({
               <section id="expert-game-panel" role={gameMode === 'experto' ? 'tabpanel' : undefined} className={`explorer-game${travelerMode ? ' traveler-game' : ''}`} aria-label={gameMode === 'experto' ? 'Reto Experto' : travelerMode ? 'Reto Viajero' : 'Reto Explorador'}>
                 {expertVariantTabs}
                 <div className="explorer-question-progress">
-                  <span>{isExpertCollection ? `Colección · ${gameQuestionCount} destinos` : `Ronda ${roundNumber} · pregunta ${roundQuestionNumber} de ${QUESTIONS_PER_ROUND}`}</span>
+                  <span>{isExpertCollection ? `Colección · ${gameQuestionCount} destinos` : `Partida · fotografía ${questionNumber} de ${questionsPerGame}`}</span>
                   <span>Tiempo <strong>{formatElapsedTime(questionElapsedSeconds)}</strong></span>
                   {mobileGameDialogOpen && (
                     <button
@@ -367,14 +432,36 @@ function RightPanel({
                 >
                   <FaSearchPlus aria-hidden="true" /> Ver fotografía del reto
                 </button>}
+                {!isExpertCollection && !gameAnswerConfirmed && challengeQuestion && (
+                  <ProgressiveHintControl
+                    question={challengeQuestion}
+                    hintCount={hintsByQuestion[challengeQuestion.id] || 0}
+                    gameMode={gameMode}
+                    onReveal={() => onRevealNextHint?.(challengeQuestion.id)}
+                  />
+                )}
                 {isExpertCollection && <div className="expert-collection-list" aria-label="Destinos de la colección">
                   {expertCollectionQuestions.map((question, index) => {
                     const result = gameResults.find(item => item.questionId === question.id);
                     const placed = Boolean(expertCollectionPlacements[question.id]);
                     return <article className={`expert-collection-item${placed ? ' is-placed' : ''}${result ? ` is-${result.accuracyOutcome}` : ''}`} key={question.id}>
                       <span className="expert-collection-number">{index + 1}</span>
-                      {getSafeHttpsUrl(question.properties.url_imagen) && <button type="button" className="expert-collection-thumb" aria-label={`Ampliar fotografía de ${question.properties.nombre_lugar || `destino ${index + 1}`}`} onClick={() => showPhotoViewer({ url: getSafeHttpsUrl(question.properties.url_imagen), name: question.properties.nombre_lugar, municipality: question.properties.municipio, department: question.properties.departamento, description: question.properties.descripcion_visual })}><img src={getSafeHttpsUrl(question.properties.url_imagen)} alt="" loading="lazy" /></button>}
-                      <div><strong>{question.properties.nombre_lugar || `Destino ${index + 1}`}</strong><small>{question.properties.municipio || 'Quindío'} · {result ? formatDistance(result.distanceMeters) : placed ? 'Ubicado' : 'Por ubicar'}</small></div>
+                      {getOptimizedPhotoUrl(question.properties.url_imagen, 128) && <button type="button" className="expert-collection-thumb" aria-label={`Ampliar fotografía de ${question.properties.nombre_lugar || `destino ${index + 1}`}`} onClick={() => showPhotoViewer({ url: getOptimizedPhotoUrl(question.properties.url_imagen, 640), name: question.properties.nombre_lugar, municipality: question.properties.municipio, department: question.properties.departamento, description: question.properties.descripcion_visual })}><img src={getOptimizedPhotoUrl(question.properties.url_imagen, 128)} alt="" loading="lazy" decoding="async" /></button>}
+                      <div>
+                        <strong>{question.properties.nombre_lugar || `Destino ${index + 1}`}</strong>
+                        <small>{question.properties.municipio || 'Quindío'} · {result ? formatDistance(result.distanceMeters) : placed ? 'Ubicado' : 'Por ubicar'}</small>
+                        {!result && (
+                          <ProgressiveHintControl
+                            question={question}
+                            hintCount={hintsByQuestion[question.id] || 0}
+                            gameMode={gameMode}
+                            onReveal={() => onRevealNextHint?.(question.id)}
+                            compact
+                          />
+                        )}
+                        {result?.hintsUsed > 0 && <small>{result.hintsUsed} pistas · −{result.hintPenaltyPoints} pts</small>}
+                        {result && <small>Racha de {result.streakCount} · +{result.streakPoints} pts</small>}
+                      </div>
                       {result && <b>{result.points.toLocaleString('es-CO')} pts</b>}
                     </article>;
                   })}
@@ -394,7 +481,7 @@ function RightPanel({
                 </div>}
                 {isExpertCollection ? (gameAnswerConfirmed ? (
                   <div className="explorer-demo-result" role="status">
-                    <div className="game-encouragement"><FaStar aria-hidden="true" /><span>¡Colección completada!</span></div>
+                    <div className="game-encouragement"><FaStar aria-hidden="true" /><span>🎉 ¡Colección completada!</span></div>
                     <p className="explorer-distance-value">{collectionPoints.toLocaleString('es-CO')} puntos</p>
                     <p>{gameResults.length} destinos ubicados - {correctAnswers} con menos de 300 m</p>
                     <button type="button" className="explorer-confirm-button" onClick={onFinishGame}>Ver resultado final</button>
@@ -411,7 +498,7 @@ function RightPanel({
                   </div>
                 ) : (
                   <div className="explorer-demo-result" role="status">
-                    <div className="game-encouragement"><FaStar aria-hidden="true" /><span>{currentAnswer?.accuracyOutcome === 'precise' ? '¡Excelente ubicación!' : currentAnswer?.accuracyOutcome === 'close' ? '¡Vas por buen camino!' : '¡Sigue explorando!'}</span></div>
+                    <div className="game-encouragement"><FaStar aria-hidden="true" /><span>{currentAnswer?.accuracyOutcome === 'precise' ? '🏆 ¡Excelente ubicación!' : currentAnswer?.accuracyOutcome === 'close' ? '🙌 ¡Vas por buen camino!' : '🧭 ¡Sigue explorando, cada intento cuenta!'}</span></div>
                     {answerDistance !== null && <p className="explorer-distance-value">{formatDistance(answerDistance)}</p>}
                     <p className="explorer-result-place"><strong>{demoPhoto?.nombre_lugar || 'Lugar de prueba'}</strong>{demoPhoto?.municipio ? ` - ${demoPhoto.municipio}` : ''}</p>
                     <details className="explorer-location-details"><summary>Ver ubicaciones</summary>
@@ -422,24 +509,87 @@ function RightPanel({
                     <div className="explorer-question-score">
                       <strong>{(currentAnswer?.points || 0).toLocaleString('es-CO')} / {currentAnswer?.availableMax ?? scoredMaxPerQuestion} puntos</strong>
                       <small>Precision {currentAnswer?.precisionPoints || 0} / Tiempo {currentAnswer?.timePoints || 0} puntos</small>
+                      <small>{currentAnswer?.hintsUsed || 0} pistas usadas · descuento: −{currentAnswer?.hintPenaltyPoints || 0} pts</small>
+                      <small>Racha de {currentAnswer?.streakCount || 0} · bonus: +{currentAnswer?.streakPoints || 0} pts</small>
                     </div>
-                    <button type="button" className="explorer-confirm-button" onClick={onContinueQuestion}>{roundQuestionNumber === QUESTIONS_PER_ROUND ? 'Seguir con otra ronda' : 'Siguiente pregunta'}</button>
-                    <button type="button" className="explorer-reset-button" onClick={onFinishGame}>Terminar y ver puntaje</button>
+                    <button type="button" className="explorer-confirm-button" onClick={onContinueQuestion}>Siguiente fotografía 📸</button>
+                    <button type="button" className="explorer-reset-button" onClick={onFinishGame}>Terminar partida y ver resultados</button>
                   </div>
                 )}
               </section>
             ) : (
               <section id="expert-game-panel" role={gameMode === 'experto' ? 'tabpanel' : undefined} className="explorer-game explorer-game-summary" aria-live="polite">
                 {expertVariantTabs}
-                <div className="explorer-game-topline"><span>{gameStatus === 'finished' ? 'PARTIDA COMPLETADA' : gameStatus === 'cancelled' ? 'PARTIDA CANCELADA' : 'RETO NO DISPONIBLE'}</span></div>
-                <h2>{gameStatus === 'finished' ? 'Resultados de la partida' : gameStatus === 'cancelled' ? 'Resumen de la partida' : 'No se pudieron preparar los retos'}</h2>
-                <div className="explorer-total-score"><span>Puntaje acumulado</span><strong>{totalPoints.toLocaleString('es-CO')} puntos</strong><small>{gameResults.length} {expertVariant === 'coleccion' ? 'destinos' : 'preguntas'} | {correctAnswers} aciertos | {formatElapsedTime(totalElapsedSeconds)}</small><small>{gameMode === 'experto' ? `Variante registrada: ${expertVariantLabel}` : 'Pistas y racha no incluidas en este cálculo.'}</small></div>
+                <div className="explorer-game-topline">
+                  <span>{gameStatus === 'finished' ? '🎉 PARTIDA COMPLETADA' : gameStatus === 'cancelled' ? 'PARTIDA CANCELADA' : 'RETO NO DISPONIBLE'}</span>
+                  {mobileGameDialogOpen && (
+                    <button
+                      type="button"
+                      className="mobile-game-dialog-close"
+                      onClick={onCloseMobileGameDialog}
+                      aria-label="Cerrar resultados y volver al mapa"
+                    >
+                      <FaTimes aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+                <h2>{gameStatus === 'finished' ? '¡Buen trabajo! Resultados de la partida' : gameStatus === 'cancelled' ? 'Resumen de la partida' : 'No se pudieron preparar los retos'}</h2>
+                <div className="explorer-total-score"><span>Puntaje acumulado</span><strong>{totalPoints.toLocaleString('es-CO')} puntos</strong><small>{gameResults.length} {expertVariant === 'coleccion' ? 'destinos' : 'preguntas'} | {correctAnswers} aciertos | {formatElapsedTime(totalElapsedSeconds)}</small><small>{totalHintsUsed} pistas usadas · descuento total: −{totalHintPenaltyPoints.toLocaleString('es-CO')} pts</small><small>Mejor racha: {bestStreak} · bonus de racha: +{totalStreakPoints.toLocaleString('es-CO')} pts</small><small>{gameMode === 'experto' ? `Variante registrada: ${expertVariantLabel}` : 'Las pistas reducen los puntos; se indican por reto.'}</small></div>
+                {savedGameRecord && (
+                  <section className="game-achievements" aria-label="Logros de la partida">
+                    <h3>Logros de la partida</h3>
+                    <ul>
+                      {newMunicipalities.map(municipality => (
+                        <li key={municipality}>📍 Nuevo municipio: {municipality}</li>
+                      ))}
+                      {achievementsEarned.precisionBadges > 0 && (
+                        <li>🏅 Insignia de precisión ×{achievementsEarned.precisionBadges} (&lt;300 m)</li>
+                      )}
+                      {achievementsEarned.bestStreak > 0 && (
+                        <li>🔥 Nueva mejor racha: {achievementsEarned.bestStreak}</li>
+                      )}
+                      {!newMunicipalities.length
+                        && !achievementsEarned.precisionBadges
+                        && !achievementsEarned.bestStreak
+                        && <li>Esta vez no se desbloquearon logros; ¡sigue explorando!</li>}
+                    </ul>
+                    <small>
+                      Progreso de {savedGameRecord.playerName} · {gameModeLabel}: {achievementsProgress.municipalities || 0} municipios
+                      {' · '}{achievementsProgress.precisionBadges || 0} insignias de precisión
+                      {' · '}{achievementsProgress.bestStreak || 0} mejor racha
+                    </small>
+                  </section>
+                )}
+                {pendingGameRecord && (
+                  <form
+                    className="game-result-save-form"
+                    onSubmit={event => {
+                      event.preventDefault();
+                      onSaveGameResult?.();
+                    }}
+                  >
+                    <label htmlFor="game-player-name">Nombre del jugador (opcional)</label>
+                    <input
+                      id="game-player-name"
+                      type="text"
+                      maxLength={40}
+                      value={playerNameInput}
+                      onChange={event => onPlayerNameChange?.(event.target.value)}
+                      autoComplete="name"
+                    />
+                    <small>Si lo dejas vacío, guardaremos el resultado como {pendingGameRecord.defaultPlayerName}.</small>
+                    {gameHistorySaveFailed && <p className="game-history-save-error" role="alert">No se pudo guardar en este dispositivo. Revisa el almacenamiento disponible e inténtalo de nuevo.</p>}
+                    <button type="submit" className="explorer-confirm-button">Guardar resultado</button>
+                  </form>
+                )}
                 {gameResults.length > 0 && (
-                <details className="explorer-results-details"><summary>Ver respuestas de la partida</summary>
+                <details className="explorer-results-details" open={gameStatus === 'finished'}><summary>Ver respuestas de la partida</summary>
                   <ol className="explorer-results-list">
-                    {gameResults.map((result, index) => (
+                    {gameResults.map((result, index) => {
+                      const resultThumbnailUrl = getOptimizedPhotoUrl(result.photoUrl, 128);
+                      return (
                       <li key={`${result.questionNumber}-${result.questionId}`}>
-                        {getSafeHttpsUrl(result.photoUrl) && <img className="explorer-result-thumb" src={getSafeHttpsUrl(result.photoUrl)} alt="" loading="lazy" />}
+                        {resultThumbnailUrl && <img className="explorer-result-thumb" src={resultThumbnailUrl} alt="" loading="lazy" decoding="async" />}
                         <div className="explorer-result-description">
                           <span className={`explorer-result-outcome is-${result.accuracyOutcome}`}>{result.accuracyOutcome === 'precise' ? 'Acierto' : result.accuracyOutcome === 'close' ? 'Cerca' : 'Fuera de 1.000 m'}</span>
                           <span>Pregunta {index + 1}: {result.questionName || 'Lugar de prueba'}{result.municipality ? ` ? ${result.municipality}` : ''}</span>
@@ -448,13 +598,41 @@ function RightPanel({
                         </div>
                         <strong>{(result.points || 0).toLocaleString('es-CO')} pts | {formatDistance(result.distanceMeters)} | {formatElapsedTime(result.elapsedSeconds)}</strong>
                       </li>
-                    ))}
+                    );})}
                   </ol>
                 </details>
                 )}
-                <p className="explorer-new-game-prompt">¿Quieres jugar una nueva partida?</p>
-                <button type="button" className="explorer-confirm-button" onClick={onRestartGame}>Sí, jugar otra</button>
-                <button type="button" className="explorer-reset-button" onClick={onExitGame}>No, volver al mapa</button>
+                {RECENT_GAME_MODES.some(({ mode }) => recentGamesByMode[mode]?.length > 0) && (
+                  <section className="recent-games" aria-label="Últimas partidas guardadas">
+                    <h3>Historial de partidas por modalidad</h3>
+                    {RECENT_GAME_MODES.map(({ mode, label }) => {
+                      const games = recentGamesByMode[mode] || [];
+                      if (games.length === 0) return null;
+
+                      return (
+                        <div key={mode} className="recent-games-mode">
+                          <h4>{label} · últimas 10</h4>
+                          <ol>
+                            {games.map(game => (
+                              <li key={game.id}>
+                                <span>{game.playerName} · {new Date(game.completedAt).toLocaleString('es-CO')}</span>
+                                <strong>{(game.totalPoints || 0).toLocaleString('es-CO')} pts</strong>
+                                <small>{game.totalQuestions} retos · {game.correctAnswers} aciertos · {formatElapsedTime(game.totalElapsedSeconds)} · {game.totalHintsUsed || 0} pistas (−{game.totalHintPenaltyPoints || 0} pts) · racha máx. {game.bestStreak || 0} (+{game.totalStreakPoints || 0} pts)</small>
+                              </li>
+                            ))}
+                          </ol>
+                        </div>
+                      );
+                    })}
+                  </section>
+                )}
+                {!pendingGameRecord && (
+                  <>
+                    <p className="explorer-new-game-prompt">¿Quieres jugar una nueva partida?</p>
+                    <button type="button" className="explorer-confirm-button" onClick={onRestartGame}>Sí, jugar otra</button>
+                    <button type="button" className="explorer-reset-button" onClick={onExitGame}>No, volver al mapa</button>
+                  </>
+                )}
               </section>
             )
           )}
@@ -508,7 +686,7 @@ function RightPanel({
                   onPointerUp={() => { photoPanStartRef.current = null; }}
                   onPointerCancel={() => { photoPanStartRef.current = null; }}
                 >
-                  <img src={activePhotoViewerData.url} alt={activePhotoViewerData.description || activePhotoViewerData.name || 'Fotografía ampliada'} style={{ width: `${photoZoom * 100}%` }} />
+                  <img src={activePhotoViewerData.url} alt={activePhotoViewerData.description || activePhotoViewerData.name || 'Fotografía ampliada'} decoding="async" fetchPriority="high" style={{ width: `${photoZoom * 100}%` }} />
                 </div>
                 {activePhotoViewerData.showDescription && activePhotoViewerData.description && (
                   <p className="photo-viewer-caption">{activePhotoViewerData.description}</p>

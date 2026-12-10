@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { FaBuilding, FaCube, FaLightbulb, FaMap, FaQuestionCircle, FaMapMarkerAlt, FaLayerGroup, FaTools } from 'react-icons/fa';
+import { FaBuilding, FaCube, FaLightbulb, FaMap, FaQuestionCircle, FaMapMarkerAlt, FaLayerGroup, FaTools, FaTrophy } from 'react-icons/fa';
 import photoLocationsUrl from '../fotos/fotografias_quindio_geoturismo.geojson?url';
 import Sidebar from './components/Sidebar';
 import MapView from './components/MapView';
@@ -8,13 +8,18 @@ import RightPanel from './components/RightPanel';
 import ModeSelection from './components/ModeSelection';
 import { GEOGRAPHIC_LEVELS } from './config/GeographicLevels';
 import { BASEMAPS } from './config/basemaps';
-import { calculateQuestionScore, QUESTIONS_PER_ROUND } from './config/scoring';
+import {
+  calculateQuestionScore,
+  MAX_HINTS_PER_QUESTION,
+  QUESTIONS_PER_GAME
+} from './config/scoring';
 import { calculateDistanceMeters } from './utils/geography';
+import { loadRecentGames, saveRecentGame, suggestPlayerName } from './utils/gameHistory';
+import { getOptimizedPhotoUrl } from './utils/photoUrls';
 import { selectQuestions } from './utils/gameQuestions';
 import { getInitialLanguage, saveLanguage, translate } from './i18n';
 import tourismThemeCatalog from '../json/temas_turisticos.json';
 
-const EXPERT_COLLECTION_SIZE = 3;
 const TOURISM_THEMES = tourismThemeCatalog.themes
   .filter(theme => theme.active)
   .sort((first, second) => first.order - second.order);
@@ -51,10 +56,18 @@ function App() {
   const [gameQuestions, setGameQuestions] = useState([]);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [gameResults, setGameResults] = useState([]);
+  const [hintsByQuestion, setHintsByQuestion] = useState({});
+  const [recentGamesByMode, setRecentGamesByMode] = useState(() => loadRecentGames());
+  const [pendingGameRecord, setPendingGameRecord] = useState(null);
+  const [savedGameRecord, setSavedGameRecord] = useState(null);
+  const [playerNameInput, setPlayerNameInput] = useState('');
+  const [gameHistorySaveFailed, setGameHistorySaveFailed] = useState(false);
   const [gameStatus, setGameStatus] = useState('idle');
   const [questionElapsedSeconds, setQuestionElapsedSeconds] = useState(0);
   const questionStartedAtRef = useRef(null);
   const previousGameQuestionsRef = useRef([]);
+  const gameSessionIdRef = useRef(0);
+  const finishedGameSessionIdRef = useRef(null);
   const [showPhotoHints, setShowPhotoHints] = useState(false);
   const [selectedThemeId, setSelectedThemeId] = useState(DEFAULT_THEME_ID);
   const [basemap, setBasemap] = useState('callejero');
@@ -105,7 +118,7 @@ function App() {
   const themePreviewUrls = photoCatalog.reduce((previews, photo) => {
     const themeId = photo.properties.tema_turistico_id;
     if (themeId && !previews[themeId] && photo.properties.url_imagen?.startsWith('https://')) {
-      previews[themeId] = photo.properties.url_imagen;
+      previews[themeId] = getOptimizedPhotoUrl(photo.properties.url_imagen, 240);
     }
     return previews;
   }, {});
@@ -131,6 +144,17 @@ function App() {
     if (window.matchMedia('(max-width: 900px)').matches) {
       setMobilePanel('results');
     }
+  };
+
+  const handleRevealNextHint = questionId => {
+    if (!questionId) return;
+    setHintsByQuestion(currentHints => ({
+      ...currentHints,
+      [questionId]: Math.min(
+        MAX_HINTS_PER_QUESTION,
+        (currentHints[questionId] || 0) + 1
+      )
+    }));
   };
 
   const handleLocatePhoto = coordinates => {
@@ -169,11 +193,16 @@ function App() {
   }, [activeGameMode, currentQuestionIndex, gameAnswerConfirmed, gameStatus]);
 
   const startNewGame = (previousQuestions, mode = selectedMode, variant = expertVariant) => {
+    gameSessionIdRef.current += 1;
+    finishedGameSessionIdRef.current = null;
+    setPendingGameRecord(null);
+    setSavedGameRecord(null);
+    setGameHistorySaveFailed(false);
     const collectionMode = mode === 'experto' && variant === 'coleccion';
     const previousGameQuestions = previousQuestions.length
       ? previousQuestions
       : previousGameQuestionsRef.current;
-    const questionCount = collectionMode ? EXPERT_COLLECTION_SIZE : 1;
+    const questionCount = collectionMode ? QUESTIONS_PER_GAME.experto : 1;
     let questions = selectQuestions(photoCatalog, previousGameQuestions, questionCount);
     if (!questions.length) {
       previousGameQuestionsRef.current = [];
@@ -185,6 +214,7 @@ function App() {
     setGameQuestions(questions);
     setCurrentQuestionIndex(0);
     setGameResults([]);
+    setHintsByQuestion({});
     setGameSelection(null);
     setExpertCollectionPlacements({});
     setExpertCollectionPlacementTimes({});
@@ -222,6 +252,41 @@ function App() {
     }
   };
 
+  const handleFinishGame = (resultsToSave = gameResults) => {
+    if (gameStatus === 'finished') return;
+    previousGameQuestionsRef.current = gameQuestions;
+    if (resultsToSave.length > 0 && finishedGameSessionIdRef.current !== gameSessionIdRef.current) {
+      finishedGameSessionIdRef.current = gameSessionIdRef.current;
+      const completedAt = new Date().toISOString();
+      const defaultPlayerName = suggestPlayerName(selectedMode, recentGamesByMode);
+      const game = {
+        id: `${completedAt}-${gameSessionIdRef.current}`,
+        completedAt,
+        mode: selectedMode,
+        variant: selectedMode === 'experto' ? expertVariant : null,
+        defaultPlayerName,
+        totalPoints: resultsToSave.reduce((total, result) => total + (result.points || 0), 0),
+        totalHintsUsed: resultsToSave.reduce((total, result) => total + (result.hintsUsed || 0), 0),
+        totalHintPenaltyPoints: resultsToSave.reduce((total, result) => total + (result.hintPenaltyPoints || 0), 0),
+        totalStreakPoints: resultsToSave.reduce((total, result) => total + (result.streakPoints || 0), 0),
+        bestStreak: resultsToSave.reduce((best, result) => Math.max(best, result.streakCount || 0), 0),
+        totalQuestions: resultsToSave.length,
+        correctAnswers: resultsToSave.filter(result => result.isCorrect).length,
+        totalElapsedSeconds: resultsToSave.reduce((total, result) => total + (result.elapsedSeconds || 0), 0),
+        results: resultsToSave
+      };
+      setPendingGameRecord(game);
+      setPlayerNameInput(defaultPlayerName);
+      setGameHistorySaveFailed(false);
+    }
+    setGameStatus('finished');
+    if (window.matchMedia('(max-width: 900px)').matches) {
+      setRightPanelOpen(true);
+      setMobilePanel('results');
+      setMobileGameDialogOpen(true);
+    }
+  };
+
   const handleConfirmGameAnswer = coordinates => {
     const currentQuestion = gameQuestions[currentQuestionIndex];
     if (!currentQuestion || !gameSelection || !coordinates) return;
@@ -229,29 +294,45 @@ function App() {
     const elapsedSeconds = questionStartedAtRef.current
       ? (Date.now() - questionStartedAtRef.current) / 1000
       : questionElapsedSeconds;
-    const score = calculateQuestionScore(selectedMode, distanceMeters, elapsedSeconds);
+    const hintsUsed = hintsByQuestion[currentQuestion.id] || 0;
+    const previousStreak = gameResults
+      .filter(result => result.questionNumber < currentQuestionIndex + 1)
+      .sort((first, second) => first.questionNumber - second.questionNumber)
+      .at(-1)?.streakCount || 0;
+    const score = calculateQuestionScore(
+      selectedMode,
+      distanceMeters,
+      elapsedSeconds,
+      hintsUsed,
+      previousStreak
+    );
+    const result = {
+      questionId: currentQuestion.id,
+      variant: selectedMode === 'experto' ? expertVariant : null,
+      questionNumber: currentQuestionIndex + 1,
+      questionName: currentQuestion.properties.nombre_lugar,
+      photoUrl: currentQuestion.properties.url_imagen,
+      municipality: currentQuestion.properties.municipio,
+      selectedCoordinates: gameSelection,
+      correctCoordinates: coordinates,
+      distanceMeters,
+      elapsedSeconds,
+      hintsUsed,
+      ...score
+    };
+    const updatedResults = [
+      ...gameResults.filter(previousResult => previousResult.questionNumber !== currentQuestionIndex + 1),
+      result
+    ];
     setCorrectGameCoordinates(coordinates);
-    setGameResults(results => [
-      ...results.filter(result => result.questionNumber !== currentQuestionIndex + 1),
-      {
-        questionId: currentQuestion.id,
-        variant: selectedMode === 'experto' ? expertVariant : null,
-        questionNumber: currentQuestionIndex + 1,
-        questionName: currentQuestion.properties.nombre_lugar,
-        photoUrl: currentQuestion.properties.url_imagen,
-        municipality: currentQuestion.properties.municipio,
-        selectedCoordinates: gameSelection,
-        correctCoordinates: coordinates,
-        distanceMeters,
-        elapsedSeconds,
-        ...score
-      }
-    ]);
+    setGameResults(updatedResults);
     setGameAnswerConfirmed(true);
     if (window.matchMedia('(max-width: 900px)').matches) {
-      setMobileGameDialogOpen(false);
-      setMobilePanel(null);
+      setRightPanelOpen(true);
+      setMobilePanel('results');
+      setMobileGameDialogOpen(true);
     }
+    if (currentQuestionIndex + 1 >= QUESTIONS_PER_GAME[selectedMode]) handleFinishGame(updatedResults);
   };
 
   const handleContinueQuestion = () => {
@@ -261,8 +342,7 @@ function App() {
       ...gameQuestions
     ])[0];
     if (!nextQuestion) {
-      previousGameQuestionsRef.current = gameQuestions;
-      setGameStatus('finished');
+      handleFinishGame();
       return;
     }
     setGameQuestions(questions => [...questions, nextQuestion]);
@@ -271,16 +351,29 @@ function App() {
     setCorrectGameCoordinates(null);
     setGameAnswerConfirmed(false);
     setQuestionElapsedSeconds(0);
+    if (window.matchMedia('(max-width: 900px)').matches) {
+      setMobileGameDialogOpen(false);
+      setMobilePanel(null);
+    }
   };
 
   const handleConfirmExpertCollection = () => {
     if (expertCollectionResults.length > 0 || !gameQuestions.length) return;
+    let previousStreak = 0;
     const results = gameQuestions.map((question, index) => {
       const selectedCoordinates = expertCollectionPlacements[question.id];
       if (!selectedCoordinates) return null;
       const distanceMeters = calculateDistanceMeters(selectedCoordinates, question.correctCoordinates);
       const elapsedSeconds = expertCollectionPlacementTimes[question.id] ?? questionElapsedSeconds;
-      const score = calculateQuestionScore('experto', distanceMeters, elapsedSeconds);
+      const hintsUsed = hintsByQuestion[question.id] || 0;
+      const score = calculateQuestionScore(
+        'experto',
+        distanceMeters,
+        elapsedSeconds,
+        hintsUsed,
+        previousStreak
+      );
+      previousStreak = score.streakCount;
       return {
         questionId: question.id,
         questionNumber: index + 1,
@@ -291,6 +384,7 @@ function App() {
         correctCoordinates: question.correctCoordinates,
         distanceMeters,
         elapsedSeconds,
+        hintsUsed,
         variant: 'coleccion',
         ...score
       };
@@ -299,11 +393,25 @@ function App() {
     setExpertCollectionResults(results);
     setGameResults(results);
     setGameAnswerConfirmed(true);
+    handleFinishGame(results);
   };
 
-  const handleFinishGame = () => {
-    previousGameQuestionsRef.current = gameQuestions;
-    setGameStatus('finished');
+  const handleSaveGameResult = () => {
+    if (!pendingGameRecord) return;
+    const { defaultPlayerName, ...gameRecord } = pendingGameRecord;
+    const game = {
+      ...gameRecord,
+      playerName: playerNameInput.trim() || defaultPlayerName
+    };
+    const updatedGameHistory = saveRecentGame(game);
+    if (!updatedGameHistory) {
+      setGameHistorySaveFailed(true);
+      return;
+    }
+    setRecentGamesByMode(updatedGameHistory);
+    setSavedGameRecord(updatedGameHistory[game.mode].find(savedGame => savedGame.id === game.id));
+    setPendingGameRecord(null);
+    setGameHistorySaveFailed(false);
   };
 
   const handleExitGame = () => {
@@ -311,6 +419,8 @@ function App() {
     setSelectedMode(null);
     setGameQuestions([]);
     setGameResults([]);
+    setHintsByQuestion({});
+    setSavedGameRecord(null);
     setCurrentQuestionIndex(0);
     setGameSelection(null);
     setExpertCollectionPlacements({});
@@ -512,9 +622,17 @@ function App() {
         gameStatus={gameStatus}
         challengeQuestion={gameQuestions[currentQuestionIndex] || null}
         questionNumber={currentQuestionIndex + 1}
-        roundNumber={Math.floor(currentQuestionIndex / QUESTIONS_PER_ROUND) + 1}
-        roundQuestionNumber={(currentQuestionIndex % QUESTIONS_PER_ROUND) + 1}
+        questionsPerGame={QUESTIONS_PER_GAME[activeGameMode] || 1}
         gameResults={gameResults}
+        savedGameRecord={savedGameRecord}
+        hintsByQuestion={hintsByQuestion}
+        onRevealNextHint={handleRevealNextHint}
+        recentGamesByMode={recentGamesByMode}
+        pendingGameRecord={pendingGameRecord}
+        playerNameInput={playerNameInput}
+        onPlayerNameChange={setPlayerNameInput}
+        onSaveGameResult={handleSaveGameResult}
+        gameHistorySaveFailed={gameHistorySaveFailed}
         questionElapsedSeconds={questionElapsedSeconds}
         gameSelection={gameSelection}
         gameAnswerConfirmed={gameAnswerConfirmed}
@@ -570,15 +688,20 @@ function App() {
         ))}
         <button
           type="button"
-          aria-pressed={mobilePanel === 'results'}
-          aria-label={translate(language, 'mobileNav.clues')}
+          aria-pressed={activeGameMode ? mobileGameDialogOpen : mobilePanel === 'results'}
+          aria-label={activeGameMode ? 'Ver partida y resultados' : translate(language, 'mobileNav.clues')}
           onClick={() => {
             setRightPanelOpen(true);
-            setMobilePanel(current => current === 'results' ? null : 'results');
+            if (activeGameMode) {
+              setMobilePanel('results');
+              setMobileGameDialogOpen(true);
+            } else {
+              setMobilePanel(current => current === 'results' ? null : 'results');
+            }
           }}
         >
-          <FaLightbulb aria-hidden="true" />
-          <span>{translate(language, 'mobileNav.clues')}</span>
+          {activeGameMode ? <FaTrophy aria-hidden="true" /> : <FaLightbulb aria-hidden="true" />}
+          <span>{activeGameMode ? 'Partida' : translate(language, 'mobileNav.clues')}</span>
         </button>
       </nav>
 

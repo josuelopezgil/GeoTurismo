@@ -459,9 +459,10 @@ function MapView({
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady || !gameSelection || !correctGameCoordinates) return undefined;
-    const projectedStart = map.project(gameSelection);
-    const projectedEnd = map.project(correctGameCoordinates);
-    if (Math.hypot(projectedEnd.x - projectedStart.x, projectedEnd.y - projectedStart.y) < 2) {
+    if (
+      gameSelection[0] === correctGameCoordinates[0]
+      && gameSelection[1] === correctGameCoordinates[1]
+    ) {
       return undefined;
     }
 
@@ -487,12 +488,14 @@ function MapView({
     let flowMarker = null;
 
     const renderArc = () => {
-      if (disposed || arcRendered || !map.isStyleLoaded()) return;
+      if (disposed || arcRendered || map.isMoving() || !map.isStyleLoaded()) return;
 
       const arcCoordinates = createAnswerArcCoordinates(map, gameSelection, correctGameCoordinates);
       if (arcCoordinates.length < 2) return;
       arcRendered = true;
       map.off('moveend', renderArc);
+      map.off('idle', renderArc);
+      map.off('styledata', renderArc);
 
       const arcFeature = {
         type: 'Feature',
@@ -556,16 +559,20 @@ function MapView({
       animationFrame = window.requestAnimationFrame(animateFlow);
     };
 
-    map.once('moveend', renderArc);
+    map.on('moveend', renderArc);
+    map.on('idle', renderArc);
+    map.on('styledata', renderArc);
     map.fitBounds(
       [[minLongitude, minLatitude], [maxLongitude, maxLatitude]],
       { padding, maxZoom: 14, duration: 900 }
     );
-    if (!map.isMoving()) renderArc();
+    renderArc();
 
     return () => {
       disposed = true;
       map.off('moveend', renderArc);
+      map.off('idle', renderArc);
+      map.off('styledata', renderArc);
       if (animationFrame !== null) window.cancelAnimationFrame(animationFrame);
       flowMarker?.remove();
       if (map.isStyleLoaded()) {

@@ -86,7 +86,7 @@ export function suggestPlayerName(mode, gameHistory) {
   if (lastSavedName) return lastSavedName;
 
   const modeName = {
-    viajero: 'Viajero',
+    viajero: 'Turista',
     explorador: 'Explorador',
     experto: 'Experto'
   }[mode] || 'Jugador';

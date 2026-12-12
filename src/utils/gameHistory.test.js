@@ -71,7 +71,7 @@ test('suggests the last saved player name or a mode-specific default', () => {
     explorador: [{}],
     experto: []
   };
-  assert.equal(suggestPlayerName('viajero', history), 'Viajero 2');
+  assert.equal(suggestPlayerName('viajero', history), 'Turista 2');
   assert.equal(suggestPlayerName('explorador', history), 'Explorador 2');
   assert.equal(suggestPlayerName('experto', history), 'Experto 1');
   assert.equal(

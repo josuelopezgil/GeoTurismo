@@ -37,6 +37,7 @@ import popupManager from "../managers/PopupManager";
 import { getLayerConfig } from "../config/GeographicLevels";
 import { getOptimizedPhotoUrl } from "../utils/photoUrls";
 import { createAnswerArcCoordinates } from "../utils/answerArc";
+import { isSuitableGameQuestion } from "../utils/gameQuestions";
 
 
 // Keep diagnostic arguments out of the browser console. Logging complete
@@ -325,13 +326,23 @@ function MapView({
           if (activeThemeId !== 'all' && properties.tema_turistico_id !== activeThemeId) return;
           const coordinates = feature.geometry?.coordinates;
           if (feature.geometry?.type !== 'Point' || !Array.isArray(coordinates)) return;
+          const targetCoordinates = [
+            Number(properties.longitud_objetivo ?? coordinates[0]),
+            Number(properties.latitud_objetivo ?? coordinates[1])
+          ];
+          const gameQuestion = {
+            id: properties.id_fotografia,
+            properties,
+            correctCoordinates: targetCoordinates
+          };
+          if (!isSuitableGameQuestion(gameQuestion)) return;
 
           const markerElement = createPhotoMarker(properties, () => {
-            const selectedPhoto = { properties, coordinates };
+            const selectedPhoto = { properties, coordinates: targetCoordinates };
             onPhotoSelectRef.current?.(selectedPhoto);
           });
           const photoMarker = new maplibregl.Marker({ element: markerElement, anchor: 'bottom' })
-            .setLngLat(coordinates)
+            .setLngLat(targetCoordinates)
             .addTo(map);
           photoMarkers.push(photoMarker);
         });
@@ -467,8 +478,10 @@ function MapView({
     }
 
     const sourceId = 'explorer-answer-arc-source';
+    const glowLayerId = 'explorer-answer-arc-glow';
     const outlineLayerId = 'explorer-answer-arc-outline';
     const lineLayerId = 'explorer-answer-arc';
+    const highlightLayerId = 'explorer-answer-arc-highlight';
     const isMobileViewport = window.matchMedia('(max-width: 900px)').matches;
     const padding = isMobileViewport
       ? { top: 200, right: 32, bottom: 116, left: 32 }
@@ -477,11 +490,7 @@ function MapView({
     const minLatitude = Math.min(gameSelection[1], correctGameCoordinates[1]);
     const maxLongitude = Math.max(gameSelection[0], correctGameCoordinates[0]);
     const maxLatitude = Math.max(gameSelection[1], correctGameCoordinates[1]);
-    const routeColor = {
-      precise: '#20b978',
-      close: '#efa91e',
-      incorrect: '#e74a5b'
-    }[gameAnswerOutcome] || '#00c6e8';
+    const routeColor = '#00e5ff';
     let disposed = false;
     let arcRendered = false;
     let animationFrame = null;
@@ -507,18 +516,32 @@ function MapView({
       };
       map.addSource(sourceId, { type: 'geojson', data: arcFeature });
       map.addLayer({
+        id: glowLayerId,
+        type: 'line',
+        source: sourceId,
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#00dfff', 'line-width': 14, 'line-opacity': 0.3 }
+      });
+      map.addLayer({
         id: outlineLayerId,
         type: 'line',
         source: sourceId,
         layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': '#073344', 'line-width': 8, 'line-opacity': 0.9 }
+        paint: { 'line-color': '#073344', 'line-width': 9, 'line-opacity': 0.92 }
       });
       map.addLayer({
         id: lineLayerId,
         type: 'line',
         source: sourceId,
         layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': routeColor, 'line-width': 4, 'line-opacity': 0.98 }
+        paint: { 'line-color': routeColor, 'line-width': 5, 'line-opacity': 1 }
+      });
+      map.addLayer({
+        id: highlightLayerId,
+        type: 'line',
+        source: sourceId,
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#d8fcff', 'line-width': 1.5, 'line-opacity': 0.95 }
       });
 
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -577,11 +600,13 @@ function MapView({
       flowMarker?.remove();
       if (map.isStyleLoaded()) {
         if (map.getLayer(lineLayerId)) map.removeLayer(lineLayerId);
+        if (map.getLayer(highlightLayerId)) map.removeLayer(highlightLayerId);
         if (map.getLayer(outlineLayerId)) map.removeLayer(outlineLayerId);
+        if (map.getLayer(glowLayerId)) map.removeLayer(glowLayerId);
         if (map.getSource(sourceId)) map.removeSource(sourceId);
       }
     };
-  }, [correctGameCoordinates, gameAnswerOutcome, gameSelection, mapReady]);
+  }, [correctGameCoordinates, gameSelection, mapReady]);
 
   useEffect(() => {
     const map = mapRef.current;

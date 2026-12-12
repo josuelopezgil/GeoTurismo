@@ -16,7 +16,7 @@ import {
 import { calculateDistanceMeters } from './utils/geography';
 import { loadRecentGames, saveRecentGame, suggestPlayerName } from './utils/gameHistory';
 import { getOptimizedPhotoUrl } from './utils/photoUrls';
-import { selectQuestions } from './utils/gameQuestions';
+import { isSuitableGameQuestion, selectQuestions } from './utils/gameQuestions';
 import { getInitialLanguage, saveLanguage, translate } from './i18n';
 import tourismThemeCatalog from '../json/temas_turisticos.json';
 
@@ -72,7 +72,7 @@ function App() {
   const [selectedThemeId, setSelectedThemeId] = useState(DEFAULT_THEME_ID);
   const [basemap, setBasemap] = useState('callejero');
   const [basemapBeforeMobile3D, setBasemapBeforeMobile3D] = useState(null);
-  const [showBuildings, setShowBuildings] = useState(true);
+  const [showBuildings, setShowBuildings] = useState(false);
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -100,7 +100,8 @@ function App() {
               correctCoordinates: [longitude, latitude]
             };
           })
-          .filter(Boolean);
+          .filter(Boolean)
+          .filter(isSuitableGameQuestion);
         if (!controller.signal.aborted) setPhotoCatalog(questions);
       })
       .catch(error => {
@@ -414,13 +415,26 @@ function App() {
     setGameHistorySaveFailed(false);
   };
 
+  const confirmPendingGameResultDiscard = () => {
+    if (!pendingGameRecord) return true;
+    return window.confirm('Esta partida tiene un resultado sin guardar. Si continúas, se perderá. ¿Deseas continuar?');
+  };
+
+  const handleRestartGame = () => {
+    if (!confirmPendingGameResultDiscard()) return;
+    startNewGame(gameQuestions);
+  };
+
   const handleExitGame = () => {
+    if (!confirmPendingGameResultDiscard()) return;
     previousGameQuestionsRef.current = gameQuestions;
     setSelectedMode(null);
     setGameQuestions([]);
     setGameResults([]);
     setHintsByQuestion({});
     setSavedGameRecord(null);
+    setPendingGameRecord(null);
+    setGameHistorySaveFailed(false);
     setCurrentQuestionIndex(0);
     setGameSelection(null);
     setExpertCollectionPlacements({});
@@ -641,7 +655,7 @@ function App() {
         onFinishGame={handleFinishGame}
         onExitGame={handleExitGame}
         onGoHome={handleGoHome}
-        onRestartGame={() => startNewGame(gameQuestions)}
+        onRestartGame={handleRestartGame}
         onClearGameSelection={() => {
           setGameSelection(null);
           setGameAnswerConfirmed(false);

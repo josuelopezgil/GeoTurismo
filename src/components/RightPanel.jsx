@@ -7,7 +7,7 @@ import {
   FaMapMarkerAlt,
   FaExternalLinkAlt,
   FaLightbulb,
-  FaStar,
+  FaBuilding,
   FaHome,
   FaSearchPlus,
   FaSearchMinus
@@ -20,10 +20,16 @@ import { getHintPenaltyPoints, SCORING_WEIGHTS } from '../config/scoring';
 import { getProgressiveHints } from '../utils/gameHints';
 
 const RECENT_GAME_MODES = [
-  { mode: 'viajero', label: 'Viajero' },
+  { mode: 'viajero', label: 'Turista' },
   { mode: 'explorador', label: 'Explorador' },
   { mode: 'experto', label: 'Experto' }
 ];
+
+const LOCATION_OUTCOME_FEEDBACK = {
+  precise: { emoji: '🎉', label: '¡Éxito! Ubicación precisa, menos de 300 m.' },
+  close: { emoji: '🙂', label: '¡Cerca! Estuviste a menos de 1.000 m.' },
+  incorrect: { emoji: '❌', label: 'Más de 1.000 m. ¡Sigue explorando!' }
+};
 
 function getSafeHttpsUrl(value) {
   try {
@@ -138,7 +144,7 @@ function RightPanel({
   const travelerMode = gameMode === 'viajero';
   const isExpertCollection = gameMode === 'experto' && expertVariant === 'coleccion';
   const expertVariantLabel = { nivel1: 'Nivel 1 - nombre y foto', nivel2: 'Nivel 2 - solo foto', coleccion: 'Nivel 3 - colección' }[expertVariant] || expertVariant;
-  const gameModeLabel = { viajero: 'Viajero', explorador: 'Explorador', experto: 'Experto' }[gameMode] || 'partida';
+  const gameModeLabel = { viajero: 'Turista', explorador: 'Explorador', experto: 'Experto' }[gameMode] || 'partida';
   const achievementsEarned = savedGameRecord?.achievementsEarned || {};
   const newMunicipalities = Array.isArray(achievementsEarned.municipalities) ? achievementsEarned.municipalities : [];
   const achievementsProgress = savedGameRecord?.achievementsProgress || {};
@@ -346,7 +352,7 @@ function RightPanel({
               whiteSpace: 'nowrap'
             }}
           >
-            {selectedPhotoViewerData ? 'Fotografía seleccionada' : gameMode === 'viajero' ? 'Reto Viajero' : gameMode === 'experto' ? 'Reto Experto' : gameMode ? 'Reto Explorador' : 'Pistas y resultados'}
+            {selectedPhotoViewerData ? 'Fotografía seleccionada' : gameMode === 'viajero' ? 'Reto Turista' : gameMode === 'experto' ? 'Reto Experto' : gameMode ? 'Reto Explorador' : 'Pistas y resultados'}
           </div>
 
         )
@@ -356,6 +362,20 @@ function RightPanel({
         {rightPanelOpen && (
           <button type="button" className="right-panel-home-button" onClick={onGoHome} title="Volver a elegir modalidad" aria-label="Inicio: elegir modalidad de juego">
             <FaHome aria-hidden="true" /><span>Inicio</span>
+          </button>
+        )}
+
+        {rightPanelOpen && (
+          <button
+            type="button"
+            className={`right-panel-buildings-toggle${showBuildings ? ' is-active' : ''}`}
+            onClick={() => setShowBuildings(value => !value)}
+            aria-label={showBuildings ? 'Desactivar edificios 3D' : 'Activar edificios 3D'}
+            aria-pressed={showBuildings}
+            title={showBuildings ? 'Desactivar edificios 3D' : 'Activar edificios 3D'}
+          >
+            <FaBuilding aria-hidden="true" />
+            <span>3D</span>
           </button>
         )}
 
@@ -405,7 +425,7 @@ function RightPanel({
 
           {gameMode && (
             gameStatus === 'playing' ? (
-              <section id="expert-game-panel" role={gameMode === 'experto' ? 'tabpanel' : undefined} className={`explorer-game${travelerMode ? ' traveler-game' : ''}`} aria-label={gameMode === 'experto' ? 'Reto Experto' : travelerMode ? 'Reto Viajero' : 'Reto Explorador'}>
+              <section id="expert-game-panel" role={gameMode === 'experto' ? 'tabpanel' : undefined} className={`explorer-game${travelerMode ? ' traveler-game' : ''}`} aria-label={gameMode === 'experto' ? 'Reto Experto' : travelerMode ? 'Reto Turista' : 'Reto Explorador'}>
                 {expertVariantTabs}
                 <div className="explorer-question-progress">
                   <span>{isExpertCollection ? `Colección · ${gameQuestionCount} destinos` : `Partida · fotografía ${questionNumber} de ${questionsPerGame}`}</span>
@@ -463,6 +483,15 @@ function RightPanel({
                         {result && <small>Racha de {result.streakCount} · +{result.streakPoints} pts</small>}
                       </div>
                       {result && <b>{result.points.toLocaleString('es-CO')} pts</b>}
+                      {result && (
+                        <span
+                          className={`expert-collection-outcome is-${result.accuracyOutcome}`}
+                          role="img"
+                          aria-label={LOCATION_OUTCOME_FEEDBACK[result.accuracyOutcome]?.label || 'Ubicación evaluada'}
+                        >
+                          {LOCATION_OUTCOME_FEEDBACK[result.accuracyOutcome]?.emoji || '🧭'}
+                        </span>
+                      )}
                     </article>;
                   })}
                 </div>}
@@ -481,7 +510,7 @@ function RightPanel({
                 </div>}
                 {isExpertCollection ? (gameAnswerConfirmed ? (
                   <div className="explorer-demo-result" role="status">
-                    <div className="game-encouragement"><FaStar aria-hidden="true" /><span>🎉 ¡Colección completada!</span></div>
+                    <div className="game-encouragement"><span className="game-outcome-emoji" aria-hidden="true">🎉</span><span>¡Colección completada!</span></div>
                     <p className="explorer-distance-value">{collectionPoints.toLocaleString('es-CO')} puntos</p>
                     <p>{gameResults.length} destinos ubicados - {correctAnswers} con menos de 300 m</p>
                     <button type="button" className="explorer-confirm-button" onClick={onFinishGame}>Ver resultado final</button>
@@ -498,7 +527,9 @@ function RightPanel({
                   </div>
                 ) : (
                   <div className="explorer-demo-result" role="status">
-                    <div className="game-encouragement"><FaStar aria-hidden="true" /><span>{currentAnswer?.accuracyOutcome === 'precise' ? '🏆 ¡Excelente ubicación!' : currentAnswer?.accuracyOutcome === 'close' ? '🙌 ¡Vas por buen camino!' : '🧭 ¡Sigue explorando, cada intento cuenta!'}</span></div>
+                    <div className={`game-encouragement is-${currentAnswer?.accuracyOutcome || 'unknown'}`}>
+                      <span>{LOCATION_OUTCOME_FEEDBACK[currentAnswer?.accuracyOutcome]?.label || 'Respuesta revisada.'}</span>
+                    </div>
                     {answerDistance !== null && <p className="explorer-distance-value">{formatDistance(answerDistance)}</p>}
                     <p className="explorer-result-place"><strong>{demoPhoto?.nombre_lugar || 'Lugar de prueba'}</strong>{demoPhoto?.municipio ? ` - ${demoPhoto.municipio}` : ''}</p>
                     <details className="explorer-location-details"><summary>Ver ubicaciones</summary>
@@ -508,7 +539,7 @@ function RightPanel({
                     <div className="explorer-map-semaphore"><span><i className="semaphore-green" /> &lt;300 m</span><span><i className="semaphore-orange" /> 300-1.000 m</span><span><i className="semaphore-red" /> &gt;1.000 m = 0 puntos</span></div>
                     <div className="explorer-question-score">
                       <strong>{(currentAnswer?.points || 0).toLocaleString('es-CO')} / {currentAnswer?.availableMax ?? scoredMaxPerQuestion} puntos</strong>
-                      <small>Precision {currentAnswer?.precisionPoints || 0} / Tiempo {currentAnswer?.timePoints || 0} puntos</small>
+                      <small>Precisión: {currentAnswer?.precisionPoints || 0} · Tiempo: {currentAnswer?.timePoints || 0} pts</small>
                       <small>{currentAnswer?.hintsUsed || 0} pistas usadas · descuento: −{currentAnswer?.hintPenaltyPoints || 0} pts</small>
                       <small>Racha de {currentAnswer?.streakCount || 0} · bonus: +{currentAnswer?.streakPoints || 0} pts</small>
                     </div>
@@ -565,19 +596,29 @@ function RightPanel({
                     className="game-result-save-form"
                     onSubmit={event => {
                       event.preventDefault();
+                      const playerNameField = event.currentTarget.elements.namedItem('game-player-name');
+                      if (!playerNameInput.trim()) {
+                        playerNameField.setCustomValidity('Escribe el nombre del jugador para guardar la partida.');
+                        playerNameField.reportValidity();
+                        return;
+                      }
                       onSaveGameResult?.();
                     }}
                   >
-                    <label htmlFor="game-player-name">Nombre del jugador (opcional)</label>
+                    <label htmlFor="game-player-name">Nombre del jugador</label>
                     <input
                       id="game-player-name"
                       type="text"
                       maxLength={40}
+                      required
                       value={playerNameInput}
-                      onChange={event => onPlayerNameChange?.(event.target.value)}
+                      onChange={event => {
+                        event.currentTarget.setCustomValidity('');
+                        onPlayerNameChange?.(event.target.value);
+                      }}
                       autoComplete="name"
                     />
-                    <small>Si lo dejas vacío, guardaremos el resultado como {pendingGameRecord.defaultPlayerName}.</small>
+                    <small>Nombre sugerido: {pendingGameRecord.defaultPlayerName}. Puedes editarlo antes de guardar.</small>
                     {gameHistorySaveFailed && <p className="game-history-save-error" role="alert">No se pudo guardar en este dispositivo. Revisa el almacenamiento disponible e inténtalo de nuevo.</p>}
                     <button type="submit" className="explorer-confirm-button">Guardar resultado</button>
                   </form>
@@ -626,13 +667,11 @@ function RightPanel({
                     })}
                   </section>
                 )}
-                {!pendingGameRecord && (
-                  <>
-                    <p className="explorer-new-game-prompt">¿Quieres jugar una nueva partida?</p>
-                    <button type="button" className="explorer-confirm-button" onClick={onRestartGame}>Sí, jugar otra</button>
-                    <button type="button" className="explorer-reset-button" onClick={onExitGame}>No, volver al mapa</button>
-                  </>
-                )}
+                <p className="explorer-new-game-prompt">¿Quieres jugar una nueva partida?</p>
+                <div className="explorer-game-actions">
+                  <button type="button" className="explorer-confirm-button" onClick={onRestartGame}>Reiniciar partida</button>
+                  <button type="button" className="explorer-reset-button" onClick={onExitGame}>Volver al mapa</button>
+                </div>
               </section>
             )
           )}
@@ -748,6 +787,21 @@ function RightPanel({
             document.body
           )}
 
+          {gameAnswerConfirmed && gameStatus !== 'idle' && !isExpertCollection && createPortal(
+            <div
+              className={`location-feedback-toast is-${currentAnswer?.accuracyOutcome || 'unknown'}`}
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              <span className="location-feedback-toast-emoji" aria-hidden="true">
+                {LOCATION_OUTCOME_FEEDBACK[currentAnswer?.accuracyOutcome]?.emoji || '🧭'}
+              </span>
+              <span>{LOCATION_OUTCOME_FEEDBACK[currentAnswer?.accuracyOutcome]?.label || 'Respuesta revisada.'}</span>
+            </div>,
+            document.body
+          )}
+
           <div
             className="right-panel-location"
             style={{
@@ -791,66 +845,6 @@ function RightPanel({
             {/* ========================= */}
             {/* VISUALIZACIÓN */}
             {/* ========================= */}
-
-            <div
-              className="right-panel-card right-panel-visual"
-              style={{
-                margin: "6px 8px",
-                padding: "8px 10px",
-                background: "var(--geo-leaf-soft)",
-                border: "1px solid var(--geo-border)",
-                borderRadius: "8px"
-              }}
-            >
-
-              <div
-                style={{
-                  fontWeight: "bold",
-                  color: "var(--geo-deep-teal)",
-                  marginBottom: "6px",
-                  fontSize: "14px"
-                }}
-              >
-
-                Visualización
-
-              </div>
-
-              <label
-                  style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "10px",
-                      marginTop: "6px",
-                      cursor: "pointer",
-                      fontSize: "13px"
-                  }}
-              >
-
-                  <input
-
-                      type="checkbox"
-
-                      checked={showBuildings}
-
-                      onChange={(e) =>
-                          setShowBuildings(
-                              e.target.checked
-                          )
-                      }
-
-                  />
-
-                  Edificios 3D
-
-              </label>
-
-            </div>
-
-
-
-
-
 
         </div>
 

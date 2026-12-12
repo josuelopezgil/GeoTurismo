@@ -8,21 +8,21 @@
         { "title": "Colombia es el destino; el Quindío, el piloto", "text": "GeoTurismo está pensado para toda Colombia. Empezamos en el Quindío, con información creada junto a creadores de contenido de la región y fotografías que alimentarán la base de datos." }
       ], "note": "¡Mira con curiosidad! Cada foto puede esconder una pista sobre el paisaje, el municipio o la vida local. Más adelante, otras regiones podrían sumarse a la experiencia." },
       { "id": "modalidades", "label": "Modalidades", "icon": "🧭", "intro": "¿Vienes a pasear, resolver pistas o demostrar que conoces cada rincón? Escoge tu estilo: el territorio tiene un reto para ti.", "blocks": [
-        { "title": "🚶 Viajero · Descubre el Quindío", "text": "Pasea, aprende y déjate sorprender. Las pistas te presentan atractivos, paisajes y sitios representativos. Si quieres, activa las miniaturas de fotos para guiarte." },
+        { "title": "🚶 Turista · Descubre el Quindío", "text": "Pasea, aprende y déjate sorprender. Las pistas te presentan atractivos, paisajes y sitios representativos. Si quieres, activa las miniaturas de fotos para guiarte." },
         { "title": "🔎 Explorador · Encuentra el lugar", "text": "Observa cada detalle: una montaña, una calle, una fachada… Usa la foto y las pistas visuales o contextuales para descubrir dónde está." },
         { "title": "⭐ Experto · Ubica el destino", "text": "Demuestra cuánto conoces el territorio posicionando destinos en el mapa. Elige: Nivel 1, nombre y foto; Nivel 2, solo foto; Nivel 3, una colección de destinos." },
         { "title": "🤝 Anfitrión · Próximamente", "text": "Una modalidad futura para descubrir y compartir experiencias locales de gastronomía, cultura, comercio y servicios." }
       ], "note": "Cada modalidad tiene su estilo y sus reglas de puntuación. ¡Elige la que más se parece a ti!" },
       { "id": "como-jugar", "label": "Así se juega", "icon": "🎮", "intro": "Una foto, un mapa y una pregunta: ¿dónde crees que es? Sigue estos pasos y convierte tu intuición en una gran exploración.", "blocks": [
         { "title": "1 · Escoge tu aventura", "text": "Elige modalidad e idioma. Así sabrás qué tipo de desafío te espera." },
-        { "title": "2 · Mira como detective", "text": "Busca pistas en la foto y lee la información del reto. Puedes revelar hasta dos pistas —municipio y descripción visual—; cada una reduce tu puntaje y verás el costo antes de usarla. En Viajero también puedes activar miniaturas de fotografías para orientarte." },
+        { "title": "2 · Mira como detective", "text": "Busca pistas en la foto y lee la información del reto. Puedes revelar hasta dos pistas —municipio y descripción visual—; cada una reduce tu puntaje y verás el costo antes de usarla. En Turista también puedes activar miniaturas de fotografías para orientarte." },
         { "title": "3 · Marca tu apuesta", "text": "Explora el mapa. Cuando encuentres el sitio que parece correcto, tócalo o haz clic para marcar tu respuesta." },
-        { "title": "4 · Mide qué tan cerca estuviste", "text": "Compara tu punto con la ubicación correcta y descubre la distancia y los puntos. Verde: menos de 300 m. Naranja: de 300 a 1.000 m. Rojo: más de 1.000 m; a esa distancia no sumas puntos por precisión. Dos o más aciertos consecutivos bajo 300 m también suman un bono de racha." },
+        { "title": "4 · Mide qué tan cerca estuviste", "text": "Compara tu punto con la ubicación correcta y descubre la distancia y los puntos. En cualquier modalidad, ubicarte a 50 m o menos da 1.000 puntos. Verde: menos de 300 m. Naranja: de 300 a 1.000 m. Rojo: más de 1.000 m; a esa distancia no sumas puntos por precisión. Dos o más aciertos consecutivos bajo 300 m también suman un bono de racha." },
         { "title": "5 · Suma y sigue", "text": "Tu puntaje crece con cada reto. Al guardar el resultado puedes conservar logros por nuevos municipios y ganar insignias por cada ubicación a menos de 300 m. Después de ver la respuesta, decide si quieres probar otra ubicación o terminar y revisar tus puntos y aciertos." },
         { "title": "6 · Convierte el reto en un plan", "text": "Si hay una ficha disponible, descubre más sobre el sitio. Usa «Cómo llegar» para iniciar una ruta hacia sus coordenadas." }
       ], "note": "¡Cada segundo cuenta! El tiempo también influye en el puntaje, según las reglas de la modalidad." },
       { "id": "clasificaciones", "label": "Clasificaciones", "icon": "🏆", "intro": "¿Subiste tu mejor puntaje? Las clasificaciones te ayudan a ver tu avance y compararlo con otros jugadores en desafíos del mismo estilo.", "blocks": [
-        { "title": "Compite en tu modalidad", "text": "Viajero, Explorador y Experto tienen tablas separadas. Así comparas tus resultados con personas que enfrentan el mismo tipo de reto." },
+        { "title": "Compite en tu modalidad", "text": "Turista, Explorador y Experto tienen tablas separadas. Así comparas tus resultados con personas que enfrentan el mismo tipo de reto." },
         { "title": "Mira tu lugar en el ranking", "text": "La propuesta contempla un Top 20 y clasificaciones mensuales e históricas. ¡Vuelve a jugar y busca superar tu marca!" },
         { "title": "Tu partida, a tu manera", "text": "Puedes jugar como invitado y ver tu resultado. Si quieres guardar tu historial y vincular tus resultados a una cuenta, regístrate o inicia sesión al terminar." }
       ], "note": "Las tablas y periodos aparecen a medida que estén disponibles en la plataforma." },
@@ -43,21 +43,21 @@
         { "title": "Colombia is the destination; Quindío is the pilot", "text": "GeoTurismo is designed for all of Colombia. We are starting in Quindío with local creators and photographs to build the content catalog." }
       ], "note": "Look with curiosity! Every photo may hide a clue about the landscape, town, or local life. Other regions may join in the future." },
       { "id": "modalidades", "label": "Game modes", "icon": "🧭", "intro": "Here to sightsee, solve clues, or prove you know the region? Pick your style: there is a challenge for you.", "blocks": [
-        { "title": "🚶 Traveler · Discover Quindío", "text": "Explore, learn, and be surprised. Clues introduce attractions, landscapes, and iconic places. Turn on photo thumbnails if you want extra guidance." },
+        { "title": "🚶 Tourist · Discover Quindío", "text": "Explore, learn, and be surprised. Clues introduce attractions, landscapes, and iconic places. Turn on photo thumbnails if you want extra guidance." },
         { "title": "🔎 Explorer · Find the place", "text": "Look for details in a mountain, street, or building. Use the photo and visual or contextual clues to figure out where it is." },
         { "title": "⭐ Expert · Locate the destination", "text": "Show what you know by placing destinations on the map. Choose Level 1: name and photo; Level 2: photo only; or Level 3: a destination collection." },
         { "title": "🤝 Host · Coming later", "text": "A future mode for discovering and sharing local food, culture, businesses, and services." }
       ], "note": "Each mode has its own style and scoring rules. Choose the one that feels right for you!" },
       { "id": "como-jugar", "label": "How to play", "icon": "🎮", "intro": "A photo, a map, and one question: where do you think it is? Follow these steps and turn your intuition into an exploration.", "blocks": [
         { "title": "1 · Choose your adventure", "text": "Select a mode and language to see what kind of challenge is waiting for you." },
-        { "title": "2 · Look like a detective", "text": "Search the photo for clues and read the challenge details. In Traveler mode, you can turn on photo thumbnails for guidance." },
+        { "title": "2 · Look like a detective", "text": "Search the photo for clues and read the challenge details. In Tourist mode, you can turn on photo thumbnails for guidance." },
         { "title": "3 · Place your guess", "text": "Explore the map. Tap or click the place that seems right to mark your answer." },
-        { "title": "4 · See how close you were", "text": "Compare your point with the correct location to see the distance and score. Green: under 300 m. Orange: 300–1,000 m. Red: over 1,000 m; no precision points are earned at that distance." },
+        { "title": "4 · See how close you were", "text": "Compare your point with the correct location to see the distance and score. In every mode, placing your guess within 50 m earns 1,000 points. Green: under 300 m. Orange: 300–1,000 m. Red: over 1,000 m; no precision points are earned at that distance." },
         { "title": "5 · Score and keep going", "text": "Your score grows with every challenge. After seeing the answer, choose another location or finish and review your points and correct answers." },
         { "title": "6 · Turn the challenge into a trip", "text": "If a place profile is available, learn more about it. Use “How to get there” to start a route to its coordinates." }
       ], "note": "Every second counts! Response time also affects your score according to the mode’s rules." },
       { "id": "clasificaciones", "label": "Leaderboards", "icon": "🏆", "intro": "Beat your best score? Leaderboards help you track your progress and compare results with players taking on the same kind of challenge.", "blocks": [
-        { "title": "Compete in your mode", "text": "Traveler, Explorer, and Expert have separate tables so you can compare results with players facing the same kind of challenge." },
+        { "title": "Compete in your mode", "text": "Tourist, Explorer, and Expert have separate tables so you can compare results with players facing the same kind of challenge." },
         { "title": "Check your ranking", "text": "The plan includes a Top 20 and monthly and all-time leaderboards. Play again and try to beat your record!" },
         { "title": "Play your way", "text": "You can play as a guest and see your result. To save your history to an account, sign up or log in when you finish." }
       ], "note": "Tables and time periods will appear as they become available." },
@@ -78,21 +78,21 @@
         { "title": "La Colombie est la destination ; le Quindío, le pilote", "text": "GeoTurismo est conçu pour toute la Colombie. Nous commençons dans le Quindío avec des créateurs locaux et des photos pour enrichir le catalogue." }
       ], "note": "Observez avec curiosité ! Chaque photo peut cacher un indice sur le paysage, la commune ou la vie locale. D’autres régions pourront rejoindre l’expérience." },
       { "id": "modalidades", "label": "Modes de jeu", "icon": "🧭", "intro": "Vous voulez visiter, résoudre des indices ou montrer que vous connaissez la région ? Choisissez votre style : un défi vous attend.", "blocks": [
-        { "title": "🚶 Voyageur · Découvrez le Quindío", "text": "Explorez, apprenez et laissez-vous surprendre. Les indices présentent des attractions, des paysages et des lieux emblématiques. Activez les miniatures pour vous guider." },
+        { "title": "🚶 Touriste · Découvrez le Quindío", "text": "Explorez, apprenez et laissez-vous surprendre. Les indices présentent des attractions, des paysages et des lieux emblématiques. Activez les miniatures pour vous guider." },
         { "title": "🔎 Explorateur · Trouvez le lieu", "text": "Observez les détails d’une montagne, d’une rue ou d’une façade. Utilisez la photo et les indices visuels ou contextuels pour trouver le lieu." },
         { "title": "⭐ Expert · Localisez la destination", "text": "Montrez votre connaissance en plaçant des destinations sur la carte. Niveau 1 : nom et photo ; niveau 2 : photo seule ; niveau 3 : collection de destinations." },
         { "title": "🤝 Hôte · Bientôt", "text": "Un futur mode pour découvrir et partager la gastronomie, la culture, les commerces et les services locaux." }
       ], "note": "Chaque mode a son style et ses règles de score. Choisissez celui qui vous ressemble !" },
       { "id": "como-jugar", "label": "Comment jouer", "icon": "🎮", "intro": "Une photo, une carte et une question : où se trouve ce lieu ? Suivez ces étapes et transformez votre intuition en exploration.", "blocks": [
         { "title": "1 · Choisissez votre aventure", "text": "Choisissez un mode et une langue pour découvrir le défi qui vous attend." },
-        { "title": "2 · Observez en détective", "text": "Cherchez des indices sur la photo et lisez les informations du défi. En mode Voyageur, activez les miniatures pour vous orienter." },
+        { "title": "2 · Observez en détective", "text": "Cherchez des indices sur la photo et lisez les informations du défi. En mode Touriste, activez les miniatures pour vous orienter." },
         { "title": "3 · Placez votre réponse", "text": "Explorez la carte. Touchez ou cliquez sur le lieu qui vous semble correct." },
-        { "title": "4 · Évaluez votre précision", "text": "Comparez votre point au lieu exact pour voir la distance et le score. Vert : moins de 300 m. Orange : de 300 à 1 000 m. Rouge : plus de 1 000 m ; aucun point de précision à cette distance." },
+        { "title": "4 · Évaluez votre précision", "text": "Comparez votre point au lieu exact pour voir la distance et le score. Dans tous les modes, une réponse à 50 m ou moins rapporte 1 000 points. Vert : moins de 300 m. Orange : de 300 à 1 000 m. Rouge : plus de 1 000 m ; aucun point de précision à cette distance." },
         { "title": "5 · Marquez des points et continuez", "text": "Votre score augmente à chaque défi. Après la réponse, choisissez un autre lieu ou terminez pour consulter vos points et vos bonnes réponses." },
         { "title": "6 · Transformez le défi en visite", "text": "Si une fiche est disponible, découvrez le lieu. Utilisez « Itinéraire » pour lancer un trajet vers ses coordonnées." }
       ], "note": "Chaque seconde compte ! Le temps de réponse influence aussi le score selon les règles du mode." },
       { "id": "clasificaciones", "label": "Classements", "icon": "🏆", "intro": "Vous avez battu votre record ? Les classements vous aident à suivre votre progression et à comparer vos résultats avec ceux des joueurs du même mode.", "blocks": [
-        { "title": "Concourez dans votre mode", "text": "Voyageur, Explorateur et Expert ont des tableaux séparés pour comparer des défis similaires." },
+        { "title": "Concourez dans votre mode", "text": "Touriste, Explorateur et Expert ont des tableaux séparés pour comparer des défis similaires." },
         { "title": "Consultez votre rang", "text": "Le projet prévoit un Top 20 ainsi que des classements mensuels et historiques. Rejouez pour battre votre record !" },
         { "title": "Jouez à votre façon", "text": "Vous pouvez jouer en invité et consulter votre résultat. Pour conserver votre historique, créez un compte ou connectez-vous à la fin." }
       ], "note": "Les tableaux et périodes apparaîtront au fur et à mesure de leur disponibilité." },
@@ -113,21 +113,21 @@
         { "title": "A Colômbia é o destino; Quindío, o piloto", "text": "GeoTurismo foi pensado para toda a Colômbia. Começamos em Quindío com criadores locais e fotografias para formar o catálogo." }
       ], "note": "Olhe com curiosidade! Cada foto pode esconder uma pista sobre a paisagem, o município ou a vida local. Outras regiões poderão participar no futuro." },
       { "id": "modalidades", "label": "Modalidades", "icon": "🧭", "intro": "Veio passear, resolver pistas ou mostrar que conhece a região? Escolha seu estilo: há um desafio esperando por você.", "blocks": [
-        { "title": "🚶 Viajante · Descubra Quindío", "text": "Explore, aprenda e surpreenda-se. As pistas apresentam atrações, paisagens e lugares representativos. Ative as miniaturas para se orientar." },
+        { "title": "🚶 Turista · Descubra Quindío", "text": "Explore, aprenda e surpreenda-se. As pistas apresentam atrações, paisagens e lugares representativos. Ative as miniaturas para se orientar." },
         { "title": "🔎 Explorador · Encontre o lugar", "text": "Observe os detalhes de uma montanha, rua ou fachada. Use a foto e as pistas visuais ou contextuais para descobrir onde fica." },
         { "title": "⭐ Especialista · Localize o destino", "text": "Mostre seu conhecimento posicionando destinos no mapa. Nível 1: nome e foto; nível 2: somente foto; nível 3: coleção de destinos." },
         { "title": "🤝 Anfitrião · Em breve", "text": "Uma modalidade futura para descobrir e compartilhar gastronomia, cultura, comércio e serviços locais." }
       ], "note": "Cada modalidade tem seu estilo e suas regras de pontuação. Escolha a que combina com você!" },
       { "id": "como-jugar", "label": "Como jogar", "icon": "🎮", "intro": "Uma foto, um mapa e uma pergunta: onde você acha que fica? Siga estes passos e transforme sua intuição em exploração.", "blocks": [
         { "title": "1 · Escolha sua aventura", "text": "Escolha uma modalidade e um idioma para saber qual desafio espera por você." },
-        { "title": "2 · Observe como detetive", "text": "Procure pistas na foto e leia os detalhes do desafio. Você pode revelar até duas pistas —município e descrição visual—; cada uma reduz sua pontuação e o custo aparece antes de usar. No Viajante, também é possível ativar miniaturas para se orientar." },
+        { "title": "2 · Observe como detetive", "text": "Procure pistas na foto e leia os detalhes do desafio. Você pode revelar até duas pistas —município e descrição visual—; cada uma reduz sua pontuação e o custo aparece antes de usar. No Turista, também é possível ativar miniaturas para se orientar." },
         { "title": "3 · Marque seu palpite", "text": "Explore o mapa. Toque ou clique no lugar que parece correto para marcar sua resposta." },
-        { "title": "4 · Veja quão perto chegou", "text": "Compare seu ponto com a localização correta para ver a distância e a pontuação. Verde: menos de 300 m. Laranja: de 300 a 1.000 m. Vermelho: mais de 1.000 m; sem pontos de precisão nessa distância. Dois ou mais acertos consecutivos abaixo de 300 m também geram bônus de sequência." },
+        { "title": "4 · Veja quão perto chegou", "text": "Compare seu ponto com a localização correta para ver a distância e a pontuação. Em qualquer modalidade, acertar a até 50 m vale 1.000 pontos. Verde: menos de 300 m. Laranja: de 300 a 1.000 m. Vermelho: mais de 1.000 m; sem pontos de precisão nessa distância. Dois ou mais acertos consecutivos abaixo de 300 m também geram bônus de sequência." },
         { "title": "5 · Some pontos e continue", "text": "Sua pontuação cresce a cada desafio. Ao salvar o resultado, você pode guardar conquistas por novos municípios e ganhar medalhas por cada localização a menos de 300 m. Depois de ver a resposta, escolha outro lugar ou termine para revisar seus pontos e acertos." },
         { "title": "6 · Transforme o desafio em passeio", "text": "Se houver uma ficha, conheça melhor o lugar. Use “Como chegar” para iniciar uma rota até as coordenadas." }
       ], "note": "Cada segundo conta! O tempo de resposta também influencia a pontuação conforme as regras da modalidade." },
       { "id": "clasificaciones", "label": "Classificações", "icon": "🏆", "intro": "Bateu seu melhor resultado? As classificações ajudam a acompanhar seu progresso e comparar resultados com jogadores do mesmo desafio.", "blocks": [
-        { "title": "Compita na sua modalidade", "text": "Viajante, Explorador e Especialista têm tabelas separadas para comparar desafios semelhantes." },
+        { "title": "Compita na sua modalidade", "text": "Turista, Explorador e Especialista têm tabelas separadas para comparar desafios semelhantes." },
         { "title": "Confira sua posição", "text": "A proposta inclui Top 20 e classificações mensais e históricas. Jogue novamente para superar sua marca!" },
         { "title": "Jogue do seu jeito", "text": "Você pode jogar como visitante e ver seu resultado. Para salvar seu histórico, crie uma conta ou entre ao terminar." }
       ], "note": "As tabelas e os períodos serão exibidos conforme ficarem disponíveis." },
@@ -148,21 +148,21 @@
         { "title": "La Colombia è la destinazione; Quindío è il progetto pilota", "text": "GeoTurismo è pensato per tutta la Colombia. Iniziamo a Quindío con creatori locali e fotografie per costruire il catalogo." }
       ], "note": "Osserva con curiosità! Ogni foto può nascondere un indizio sul paesaggio, sul comune o sulla vita locale. In futuro potranno partecipare altre regioni." },
       { "id": "modalidades", "label": "Modalità", "icon": "🧭", "intro": "Vuoi visitare, risolvere indizi o dimostrare di conoscere la regione? Scegli il tuo stile: c’è una sfida per te.", "blocks": [
-        { "title": "🚶 Viaggiatore · Scopri Quindío", "text": "Esplora, impara e lasciati sorprendere. Gli indizi presentano attrazioni, paesaggi e luoghi rappresentativi. Attiva le miniature per orientarti." },
+        { "title": "🚶 Turista · Scopri Quindío", "text": "Esplora, impara e lasciati sorprendere. Gli indizi presentano attrazioni, paesaggi e luoghi rappresentativi. Attiva le miniature per orientarti." },
         { "title": "🔎 Esploratore · Trova il luogo", "text": "Osserva i dettagli di una montagna, una strada o una facciata. Usa la foto e gli indizi visivi o contestuali per trovare il luogo." },
         { "title": "⭐ Esperto · Individua la destinazione", "text": "Dimostra ciò che sai posizionando le destinazioni sulla mappa. Livello 1: nome e foto; livello 2: solo foto; livello 3: raccolta di destinazioni." },
         { "title": "🤝 Ospite · In arrivo", "text": "Una modalità futura per scoprire e condividere gastronomia, cultura, commercio e servizi locali." }
       ], "note": "Ogni modalità ha uno stile e regole di punteggio proprie. Scegli quella che fa per te!" },
       { "id": "como-jugar", "label": "Come si gioca", "icon": "🎮", "intro": "Una foto, una mappa e una domanda: dove pensi che sia? Segui questi passaggi e trasforma l’intuizione in esplorazione.", "blocks": [
         { "title": "1 · Scegli la tua avventura", "text": "Scegli modalità e lingua per scoprire quale sfida ti aspetta." },
-        { "title": "2 · Osserva da detective", "text": "Cerca indizi nella foto e leggi i dettagli della sfida. In modalità Viaggiatore puoi attivare le miniature per orientarti." },
+        { "title": "2 · Osserva da detective", "text": "Cerca indizi nella foto e leggi i dettagli della sfida. In modalità Turista puoi attivare le miniature per orientarti." },
         { "title": "3 · Segna la tua risposta", "text": "Esplora la mappa. Tocca o fai clic sul luogo che ti sembra corretto." },
-        { "title": "4 · Scopri quanto eri vicino", "text": "Confronta il tuo punto con la posizione corretta per vedere distanza e punteggio. Verde: meno di 300 m. Arancione: 300–1.000 m. Rosso: oltre 1.000 m; a questa distanza non si ottengono punti di precisione." },
+        { "title": "4 · Scopri quanto eri vicino", "text": "Confronta il tuo punto con la posizione corretta per vedere distanza e punteggio. In tutte le modalità, una risposta entro 50 m vale 1.000 punti. Verde: meno di 300 m. Arancione: 300–1.000 m. Rosso: oltre 1.000 m; a questa distanza non si ottengono punti di precisione." },
         { "title": "5 · Fai punti e continua", "text": "Il punteggio cresce a ogni sfida. Dopo aver visto la risposta, scegli un altro luogo oppure termina e controlla punti e risposte corrette." },
         { "title": "6 · Trasforma la sfida in un viaggio", "text": "Se è disponibile una scheda, scopri di più sul luogo. Usa “Come arrivare” per avviare un percorso alle sue coordinate." }
       ], "note": "Ogni secondo conta! Anche il tempo di risposta influisce sul punteggio secondo le regole della modalità." },
       { "id": "clasificaciones", "label": "Classifiche", "icon": "🏆", "intro": "Hai superato il tuo record? Le classifiche ti aiutano a seguire i progressi e confrontare i risultati con chi affronta la stessa sfida.", "blocks": [
-        { "title": "Competi nella tua modalità", "text": "Viaggiatore, Esploratore ed Esperto hanno tabelle separate per confrontare sfide dello stesso tipo." },
+        { "title": "Competi nella tua modalità", "text": "Turista, Esploratore ed Esperto hanno tabelle separate per confrontare sfide dello stesso tipo." },
         { "title": "Controlla la tua posizione", "text": "Il progetto prevede una Top 20 e classifiche mensili e storiche. Gioca ancora per superare il tuo record!" },
         { "title": "Gioca a modo tuo", "text": "Puoi giocare come ospite e vedere il risultato. Per conservare la cronologia, crea un account o accedi al termine." }
       ], "note": "Tabelle e periodi saranno mostrati quando disponibili." },

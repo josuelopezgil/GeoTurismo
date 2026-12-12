@@ -36,7 +36,15 @@
   justify-content: space-between;
   gap: 16px;
   padding: 24px 28px 18px;
-  border-bottom: 1px solid #e5ece4;
+  background: var(--geo-gradient);
+  color: #fff;
+}
+
+.mode-selection-header-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
 }
 
 .mode-selection-brand {
@@ -62,20 +70,48 @@
 }
 
 .mode-selection-brand-name {
-  background: var(--geo-gradient);
-  background-clip: text;
-  color: transparent;
+  color: #fff;
   font-size: 23px;
   font-weight: 850;
   letter-spacing: -0.04em;
-  -webkit-background-clip: text;
 }
 
 .mode-selection-brand-tagline {
-  color: #65786d;
+  color: rgba(255, 255, 255, 0.88);
   font-size: 10px;
   font-weight: 650;
   letter-spacing: 0.01em;
+}
+
+.mode-selection-help {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 13px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  cursor: pointer;
+  font: 750 12px/1 var(--sans);
+  transition: background 150ms ease, transform 150ms ease;
+}
+
+.mode-selection-help svg {
+  width: 15px;
+  height: 15px;
+}
+
+.mode-selection-help:hover {
+  background: rgba(255, 255, 255, 0.28);
+  transform: translateY(-1px);
+}
+
+.mode-selection-help:focus-visible {
+  outline: 2px solid #ffd166;
+  outline-offset: 2px;
 }
 
 .mode-language-select {
@@ -84,14 +120,14 @@
   gap: 8px;
   min-height: 40px;
   padding: 0 11px;
-  border: 1px solid #d9e6dd;
+  border: 1px solid rgba(255, 255, 255, 0.5);
   border-radius: 999px;
-  background: #f6faf3;
-  color: var(--geo-deep-teal);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
 }
 
 .mode-language-select svg {
-  color: var(--geo-turquoise);
+  color: #fff;
 }
 
 .mode-language-select select {
@@ -99,9 +135,13 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: var(--geo-deep-teal);
+  color: #fff;
   cursor: pointer;
   font: 650 12px/1.2 var(--sans);
+}
+
+.mode-language-select option {
+  color: var(--geo-ink);
 }
 
 .mode-selection-intro {
@@ -328,7 +368,12 @@
   }
 
   .mode-selection-header {
-    padding: 14px 14px 10px;
+    gap: 8px;
+    padding: 14px 12px 10px;
+  }
+
+  .mode-selection-header-actions {
+    gap: 4px;
   }
 
   .mode-selection-brand-mark {
@@ -343,8 +388,7 @@
   }
 
   .mode-selection-brand-tagline {
-    max-width: 185px;
-    font-size: 7px;
+    display: none;
   }
 
   .mode-language-select {
@@ -354,8 +398,20 @@
   }
 
   .mode-language-select select {
-    max-width: 94px;
+    max-width: 82px;
     font-size: 10px;
+  }
+
+  .mode-selection-help {
+    gap: 4px;
+    min-height: 32px;
+    padding: 0 8px;
+    font-size: 9px;
+  }
+
+  .mode-selection-help svg {
+    width: 12px;
+    height: 12px;
   }
 
   .mode-selection-intro {
@@ -435,5 +491,27 @@
   .mode-selection-continue {
     width: 100%;
     min-height: 42px;
+  }
+}
+
+@media (max-width: 380px) {
+  .mode-selection-help span {
+    display: none;
+  }
+
+  .mode-language-select {
+    position: relative;
+    justify-content: center;
+    min-width: 36px;
+    padding: 0;
+  }
+
+  .mode-language-select select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    opacity: 0;
   }
 }

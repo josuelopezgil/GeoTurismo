@@ -4,7 +4,8 @@ import {
   FaTrophy,
   FaUsers,
   FaArrowRight,
-  FaGlobeAmericas
+  FaGlobeAmericas,
+  FaQuestionCircle
 } from 'react-icons/fa';
 import './ModeSelection.css';
 import { SUPPORTED_LANGUAGES, translate } from '../i18n';
@@ -16,7 +17,7 @@ const MODES = [
   { id: 'anfitrion', Icon: FaUsers, color: 'future', disabled: true }
 ];
 
-function ModeSelection({ language, onLanguageChange, selectedMode, onModeChange, onContinue, canContinue = true }) {
+function ModeSelection({ language, onLanguageChange, selectedMode, onModeChange, onContinue, onHelp, canContinue = true }) {
   const t = key => translate(language, key);
 
   return (
@@ -35,13 +36,27 @@ function ModeSelection({ language, onLanguageChange, selectedMode, onModeChange,
               <div className="mode-selection-brand-tagline">{t('home.tagline')}</div>
             </div>
           </div>
-          <label className="mode-language-select">
-            <FaGlobeAmericas aria-hidden="true" />
-            <span className="sr-only">{t('language')}</span>
-            <select value={language} onChange={event => onLanguageChange(event.target.value)}>
-              {SUPPORTED_LANGUAGES.map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
-            </select>
-          </label>
+          <div className="mode-selection-header-actions">
+            <button
+              type="button"
+              className="mode-selection-help"
+              aria-label={t('mobileNav.help')}
+              onClick={onHelp}
+            >
+              <FaQuestionCircle aria-hidden="true" />
+              <span>{t('mobileNav.help')}</span>
+            </button>
+            <label className="mode-language-select">
+              <FaGlobeAmericas aria-hidden="true" />
+              <select
+                aria-label={t('language')}
+                value={language}
+                onChange={event => onLanguageChange(event.target.value)}
+              >
+                {SUPPORTED_LANGUAGES.map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
+              </select>
+            </label>
+          </div>
         </header>
 
         <div className="mode-selection-intro">

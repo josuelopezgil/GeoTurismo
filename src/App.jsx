@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { FaBuilding, FaCube, FaLightbulb, FaMap, FaQuestionCircle, FaMapMarkerAlt, FaLayerGroup, FaTools, FaTrophy } from 'react-icons/fa';
+import { FaBuilding, FaCube, FaGlobeAmericas, FaLightbulb, FaMap, FaQuestionCircle, FaMapMarkerAlt, FaLayerGroup, FaTools, FaTrophy } from 'react-icons/fa';
 import photoLocationsUrl from '../fotos/fotografias_quindio_geoturismo.geojson?url';
 import Sidebar from './components/Sidebar';
 import MapView from './components/MapView';
@@ -17,7 +17,7 @@ import { calculateDistanceMeters } from './utils/geography';
 import { loadRecentGames, saveRecentGame, suggestPlayerName } from './utils/gameHistory';
 import { getOptimizedPhotoUrl } from './utils/photoUrls';
 import { isSuitableGameQuestion, selectQuestions } from './utils/gameQuestions';
-import { getInitialLanguage, saveLanguage, translate } from './i18n';
+import { getInitialLanguage, saveLanguage, SUPPORTED_LANGUAGES, translate } from './i18n';
 import tourismThemeCatalog from '../json/temas_turisticos.json';
 
 const TOURISM_THEMES = tourismThemeCatalog.themes
@@ -543,7 +543,40 @@ function App() {
       </div>
 
       <header className="mobile-map-header">
-        <h1>GeoTurismo</h1>
+        <div className="mobile-map-topbar">
+          <div className="mobile-map-brand">
+            <span className="mobile-map-brand-mark" aria-hidden="true">G</span>
+            <div className="mobile-map-brand-copy">
+              <span>{translate(language, 'home.tagline')}</span>
+              <h1>GeoTurismo</h1>
+            </div>
+          </div>
+          <div className="mobile-map-header-actions">
+            <button
+              type="button"
+              className="mobile-map-header-button"
+              aria-pressed={showHelp}
+              aria-label={translate(language, 'mobileNav.help')}
+              onClick={() => { setMobilePanel(null); setShowHelp(true); }}
+            >
+              <FaQuestionCircle aria-hidden="true" />
+              <span>{translate(language, 'mobileNav.help')}</span>
+            </button>
+            <label className="mobile-map-header-button mobile-language-button">
+              <FaGlobeAmericas aria-hidden="true" />
+              <span>{translate(language, 'language')}</span>
+              <select
+                aria-label={translate(language, 'language')}
+                value={language}
+                onChange={event => setLanguage(event.target.value)}
+              >
+                {SUPPORTED_LANGUAGES.map(({ code, name }) => (
+                  <option key={code} value={code}>{name}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </div>
         <nav className="mobile-map-tools" aria-label="Accesos rápidos del mapa">
           <button
             type="button"
@@ -670,15 +703,6 @@ function App() {
       />
 
       <nav className="mobile-map-nav" aria-label={translate(language, 'mobileNav.ariaLabel')}>
-        <button
-          type="button"
-          aria-pressed={showHelp}
-          aria-label={translate(language, 'mobileNav.help')}
-          onClick={() => { setMobilePanel(null); setShowHelp(true); }}
-        >
-          <FaQuestionCircle aria-hidden="true" />
-          <span>{translate(language, 'mobileNav.help')}</span>
-        </button>
         {[
           ['ubicacion', FaMapMarkerAlt, 'location'],
           ['tema', FaLayerGroup, 'themes'],
@@ -725,6 +749,7 @@ function App() {
         <ModeSelection
           language={language}
           onLanguageChange={setLanguage}
+          onHelp={() => setShowHelp(true)}
           selectedMode={selectedMode}
           onModeChange={setSelectedMode}
           canContinue={photoCatalog.length > 0}

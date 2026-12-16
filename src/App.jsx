@@ -4,6 +4,7 @@ import photoLocationsUrl from '../fotos/fotografias_quindio_geoturismo.geojson?u
 import Sidebar from './components/Sidebar';
 import MapView from './components/MapView';
 import HelpModal from './components/HelpModal';
+import ConfirmationModal from './components/ConfirmationModal';
 import RightPanel from './components/RightPanel';
 import ModeSelection from './components/ModeSelection';
 import { GEOGRAPHIC_LEVELS } from './config/GeographicLevels';
@@ -43,6 +44,7 @@ function App() {
   const [mobileGameDialogOpen, setMobileGameDialogOpen] = useState(false);
   const [sidebarPanel, setSidebarPanel] = useState('ubicacion');
   const [showHelp, setShowHelp] = useState(false);
+  const [pendingConfirmation, setPendingConfirmation] = useState(null);
   const [selectedPhoto, setSelectedPhoto] = useState(null);
   const [expertPhotoPreview, setExpertPhotoPreview] = useState(null);
   const [photoLocationTarget, setPhotoLocationTarget] = useState(null);
@@ -226,12 +228,25 @@ function App() {
     setGameStatus(questions.length > 0 ? 'playing' : 'unavailable');
   };
 
-  const handleExpertVariantChange = variant => {
-    if (variant === expertVariant) return;
-    if ((gameResults.length || Object.keys(expertCollectionPlacements).length)
-      && !window.confirm('Cambiar de variante iniciara un reto nuevo y descartara el avance actual. ¿Continuar?')) return;
+  const hasCurrentGameProgress = () => (
+    gameResults.length > 0
+    || Boolean(gameSelection)
+    || Object.keys(expertCollectionPlacements).length > 0
+    || Object.values(hintsByQuestion).some(hintsUsed => hintsUsed > 0)
+  );
+
+  const applyExpertVariantChange = variant => {
     setExpertVariant(variant);
     startNewGame(gameQuestions, 'experto', variant);
+  };
+
+  const handleExpertVariantChange = variant => {
+    if (variant === expertVariant) return;
+    if (hasCurrentGameProgress()) {
+      setPendingConfirmation({ kind: 'changeVariant', action: 'changeVariant', variant });
+      return;
+    }
+    applyExpertVariantChange(variant);
   };
 
   const handleExpertCollectionPointSelect = (questionId, coordinates) => {
@@ -415,18 +430,19 @@ function App() {
     setGameHistorySaveFailed(false);
   };
 
-  const confirmPendingGameResultDiscard = () => {
-    if (!pendingGameRecord) return true;
-    return window.confirm('Esta partida tiene un resultado sin guardar. Si continúas, se perderá. ¿Deseas continuar?');
-  };
-
   const handleRestartGame = () => {
-    if (!confirmPendingGameResultDiscard()) return;
+    if (pendingGameRecord) {
+      setPendingConfirmation({ kind: 'discardResult', action: 'restartGame' });
+      return;
+    }
+    if (hasCurrentGameProgress()) {
+      setPendingConfirmation({ kind: 'restartGame', action: 'restartGame' });
+      return;
+    }
     startNewGame(gameQuestions);
   };
 
-  const handleExitGame = () => {
-    if (!confirmPendingGameResultDiscard()) return;
+  const exitGame = () => {
     previousGameQuestionsRef.current = gameQuestions;
     setSelectedMode(null);
     setGameQuestions([]);
@@ -447,17 +463,48 @@ function App() {
     setMobileGameDialogOpen(false);
   };
 
-  const handleGoHome = () => {
-    const hasProgress = gameResults.length > 0
-      || gameSelection
-      || Object.keys(expertCollectionPlacements).length > 0;
-    if (gameStatus === 'playing' && hasProgress
-      && !window.confirm('Si vuelves al Inicio, perderas el progreso y los cambios guardados de la partida actual. ¿Deseas continuar?')) return;
+  const handleExitGame = () => {
+    if (pendingGameRecord) {
+      setPendingConfirmation({ kind: 'discardResult', action: 'exitGame' });
+      return;
+    }
+    exitGame();
+  };
+
+  const goHome = () => {
     setSelectedPhoto(null);
     setExpertPhotoPreview(null);
     setShowModeSelection(true);
     setMobilePanel(null);
     setMobileGameDialogOpen(false);
+  };
+
+  const handleGoHome = () => {
+    if (pendingGameRecord) {
+      setPendingConfirmation({ kind: 'discardResult', action: 'goHome' });
+      return;
+    }
+    if (gameStatus === 'playing' && hasCurrentGameProgress()) {
+      setPendingConfirmation({ kind: 'returnHome', action: 'goHome' });
+      return;
+    }
+    goHome();
+  };
+
+  const handleConfirmPendingAction = () => {
+    if (!pendingConfirmation) return;
+    const { action, variant } = pendingConfirmation;
+    setPendingConfirmation(null);
+    if (action === 'changeVariant') applyExpertVariantChange(variant);
+    else if (action === 'restartGame') startNewGame(gameQuestions);
+    else if (action === 'exitGame') exitGame();
+    else if (action === 'goHome') {
+      if (pendingConfirmation.kind === 'discardResult') {
+        setPendingGameRecord(null);
+        setGameHistorySaveFailed(false);
+      }
+      goHome();
+    }
   };
 
   const handleEnterSelectedMode = () => {
@@ -471,6 +518,35 @@ function App() {
       setMobilePanel('results');
     }
   };
+
+  const confirmationDetails = pendingConfirmation ? (() => {
+    const results = pendingGameRecord?.results || gameResults;
+    const details = [];
+    const quantityLabel = (key, count) => (
+      translate(language, `confirmation.details.${key}.${count === 1 ? 'one' : 'other'}`)
+    );
+    if (results.length > 0) {
+      details.push(`${results.length.toLocaleString(language)} ${quantityLabel('answers', results.length)}`);
+      const points = results.reduce((total, result) => total + (result.points || 0), 0);
+      details.push(`${points.toLocaleString(language)} ${quantityLabel('points', points)}`);
+      const recordedQuestionIds = new Set(results.map(result => String(result.questionId)));
+      const hints = Object.entries(hintsByQuestion).reduce((total, [questionId, used]) => (
+        total + (recordedQuestionIds.has(String(questionId)) ? 0 : used)
+      ), results.reduce((total, result) => total + (result.hintsUsed || 0), 0));
+      if (hints > 0) details.push(`${hints.toLocaleString(language)} ${quantityLabel('hints', hints)}`);
+    } else {
+      const hints = Object.values(hintsByQuestion).reduce((total, used) => total + used, 0);
+      if (hints > 0) details.push(`${hints.toLocaleString(language)} ${quantityLabel('hints', hints)}`);
+    }
+    const collectionPlacements = Object.keys(expertCollectionPlacements).length;
+    if (collectionPlacements > 0 && !gameAnswerConfirmed) {
+      details.push(`${collectionPlacements.toLocaleString(language)} ${quantityLabel('collectionPlacements', collectionPlacements)}`);
+    }
+    if (gameSelection && !gameAnswerConfirmed) {
+      details.push(translate(language, 'confirmation.details.unconfirmedLocation'));
+    }
+    return details;
+  })() : [];
 
   return (
     <div
@@ -744,6 +820,18 @@ function App() {
       </nav>
 
       <HelpModal show={showHelp} onClose={() => setShowHelp(false)} language={language} />
+
+      {pendingConfirmation && (
+        <ConfirmationModal
+          title={translate(language, `confirmation.${pendingConfirmation.kind}.title`)}
+          message={translate(language, `confirmation.${pendingConfirmation.kind}.message`)}
+          details={confirmationDetails}
+          cancelLabel={translate(language, 'confirmation.cancel')}
+          confirmLabel={translate(language, 'confirmation.continue')}
+          onCancel={() => setPendingConfirmation(null)}
+          onConfirm={handleConfirmPendingAction}
+        />
+      )}
 
       {showModeSelection && (
         <ModeSelection

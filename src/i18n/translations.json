@@ -2,6 +2,33 @@
   "es": {
     "language": "Idioma",
     "mobileNav": { "ariaLabel": "Accesos del mapa", "help": "Ayuda", "location": "Ubicación", "themes": "Temas", "tools": "Herramientas", "clues": "Pistas" },
+    "confirmation": {
+      "cancel": "Cancelar",
+      "continue": "Continuar",
+      "changeVariant": {
+        "title": "¿Cambiar de variante?",
+        "message": "Cambiar la variante iniciará un reto nuevo. Se perderán las respuestas, pistas, puntos, ubicaciones y cualquier resultado sin guardar de la partida actual."
+      },
+      "restartGame": {
+        "title": "¿Reiniciar la partida?",
+        "message": "Al reiniciar se borrará el progreso de esta partida: respuestas confirmadas, pistas, ubicaciones marcadas y puntos acumulados. Los resultados guardados en el historial permanecerán."
+      },
+      "discardResult": {
+        "title": "¿Descartar el resultado sin guardar?",
+        "message": "El resultado pendiente se perderá, incluidos los puntos, el tiempo, las pistas y los logros de esta partida."
+      },
+      "returnHome": {
+        "title": "¿Volver al inicio?",
+        "message": "Se perderán las respuestas, pistas y ubicaciones de la partida en curso. Los resultados guardados en el historial permanecerán."
+      },
+      "details": {
+        "answers": { "one": "respuesta confirmada", "other": "respuestas confirmadas" },
+        "points": { "one": "punto acumulado", "other": "puntos acumulados" },
+        "hints": { "one": "pista utilizada", "other": "pistas utilizadas" },
+        "collectionPlacements": { "one": "destino ubicado", "other": "destinos ubicados" },
+        "unconfirmedLocation": "Una ubicación marcada que aún no se ha confirmado."
+      }
+    },
     "home": {
       "tagline": "Descubre · Explora · Conoce Colombia",
       "pilotRegion": "Quindío · Colombia",
@@ -21,6 +48,33 @@
   "en": {
     "language": "Language",
     "mobileNav": { "ariaLabel": "Map shortcuts", "help": "Help", "location": "Location", "themes": "Themes", "tools": "Tools", "clues": "Clues" },
+    "confirmation": {
+      "cancel": "Cancel",
+      "continue": "Continue",
+      "changeVariant": {
+        "title": "Change challenge variant?",
+        "message": "Changing variants starts a new challenge. This challenge's answers, hints, points, locations, and any unsaved result will be lost."
+      },
+      "restartGame": {
+        "title": "Restart this game?",
+        "message": "Restarting clears this game's progress: confirmed answers, clues, marked locations, and accumulated points. Saved results in your history will remain."
+      },
+      "discardResult": {
+        "title": "Discard the unsaved result?",
+        "message": "The pending result will be lost, including this game's points, time, hints, and achievements."
+      },
+      "returnHome": {
+        "title": "Return to home?",
+        "message": "The current game's answers, clues, and locations will be lost. Results already saved in your history will remain."
+      },
+      "details": {
+        "answers": { "one": "confirmed answer", "other": "confirmed answers" },
+        "points": { "one": "point earned", "other": "points earned" },
+        "hints": { "one": "hint used", "other": "hints used" },
+        "collectionPlacements": { "one": "destination placed", "other": "destinations placed" },
+        "unconfirmedLocation": "One marked location that has not been confirmed."
+      }
+    },
     "home": {
       "tagline": "Discover · Explore · Experience Colombia",
       "pilotRegion": "Quindío · Colombia",
@@ -40,6 +94,33 @@
   "fr": {
     "language": "Langue",
     "mobileNav": { "ariaLabel": "Accès à la carte", "help": "Aide", "location": "Lieu", "themes": "Thèmes", "tools": "Outils", "clues": "Indices" },
+    "confirmation": {
+      "cancel": "Annuler",
+      "continue": "Continuer",
+      "changeVariant": {
+        "title": "Changer de variante ?",
+        "message": "Changer de variante lancera un nouveau défi. Les réponses, indices, points, emplacements et tout résultat non enregistré de la partie actuelle seront perdus."
+      },
+      "restartGame": {
+        "title": "Recommencer la partie ?",
+        "message": "La progression de cette partie sera effacée : réponses confirmées, indices, emplacements marqués et points cumulés. Les résultats déjà enregistrés resteront dans l'historique."
+      },
+      "discardResult": {
+        "title": "Abandonner le résultat non enregistré ?",
+        "message": "Le résultat en attente sera perdu, y compris les points, la durée, les indices et les réussites de cette partie."
+      },
+      "returnHome": {
+        "title": "Retourner à l'accueil ?",
+        "message": "Les réponses, indices et emplacements de la partie en cours seront perdus. Les résultats déjà enregistrés dans l'historique resteront."
+      },
+      "details": {
+        "answers": { "one": "réponse confirmée", "other": "réponses confirmées" },
+        "points": { "one": "point cumulé", "other": "points cumulés" },
+        "hints": { "one": "indice utilisé", "other": "indices utilisés" },
+        "collectionPlacements": { "one": "destination localisée", "other": "destinations localisées" },
+        "unconfirmedLocation": "Un emplacement marqué qui n'a pas encore été confirmé."
+      }
+    },
     "home": {
       "tagline": "Découvrez · Explorez · Connaissez la Colombie",
       "pilotRegion": "Quindío · Colombie",
@@ -59,6 +140,33 @@
   "pt": {
     "language": "Idioma",
     "mobileNav": { "ariaLabel": "Atalhos do mapa", "help": "Ajuda", "location": "Localização", "themes": "Temas", "tools": "Ferramentas", "clues": "Pistas" },
+    "confirmation": {
+      "cancel": "Cancelar",
+      "continue": "Continuar",
+      "changeVariant": {
+        "title": "Mudar de variante?",
+        "message": "Mudar de variante iniciará um novo desafio. As respostas, pistas, pontos, localizações e qualquer resultado não salvo da partida atual serão perdidos."
+      },
+      "restartGame": {
+        "title": "Reiniciar a partida?",
+        "message": "Ao reiniciar, o progresso desta partida será apagado: respostas confirmadas, pistas, localizações marcadas e pontos acumulados. Os resultados salvos no histórico serão mantidos."
+      },
+      "discardResult": {
+        "title": "Descartar o resultado não salvo?",
+        "message": "O resultado pendente será perdido, incluindo os pontos, o tempo, as pistas e as conquistas desta partida."
+      },
+      "returnHome": {
+        "title": "Voltar ao início?",
+        "message": "As respostas, pistas e localizações da partida atual serão perdidas. Os resultados salvos no histórico serão mantidos."
+      },
+      "details": {
+        "answers": { "one": "resposta confirmada", "other": "respostas confirmadas" },
+        "points": { "one": "ponto acumulado", "other": "pontos acumulados" },
+        "hints": { "one": "pista usada", "other": "pistas usadas" },
+        "collectionPlacements": { "one": "destino localizado", "other": "destinos localizados" },
+        "unconfirmedLocation": "Uma localização marcada que ainda não foi confirmada."
+      }
+    },
     "home": {
       "tagline": "Descubra · Explore · Conheça a Colômbia",
       "pilotRegion": "Quindío · Colômbia",
@@ -78,6 +186,33 @@
   "it": {
     "language": "Lingua",
     "mobileNav": { "ariaLabel": "Scorciatoie della mappa", "help": "Guida", "location": "Luogo", "themes": "Temi", "tools": "Strumenti", "clues": "Indizi" },
+    "confirmation": {
+      "cancel": "Annulla",
+      "continue": "Continua",
+      "changeVariant": {
+        "title": "Cambiare variante?",
+        "message": "Cambiare variante avvierà una nuova sfida. Le risposte, gli indizi, i punti, le posizioni e gli eventuali risultati non salvati della partita attuale andranno persi."
+      },
+      "restartGame": {
+        "title": "Ricominciare la partita?",
+        "message": "Riavviando, i progressi di questa partita verranno cancellati: risposte confermate, indizi, posizioni segnate e punti accumulati. I risultati già salvati nella cronologia resteranno disponibili."
+      },
+      "discardResult": {
+        "title": "Eliminare il risultato non salvato?",
+        "message": "Il risultato in attesa andrà perso, compresi i punti, il tempo, gli indizi e i risultati raggiunti in questa partita."
+      },
+      "returnHome": {
+        "title": "Tornare all'inizio?",
+        "message": "Le risposte, gli indizi e le posizioni della partita in corso andranno perse. I risultati salvati nella cronologia resteranno disponibili."
+      },
+      "details": {
+        "answers": { "one": "risposta confermata", "other": "risposte confermate" },
+        "points": { "one": "punto accumulato", "other": "punti accumulati" },
+        "hints": { "one": "indizio usato", "other": "indizi usati" },
+        "collectionPlacements": { "one": "destinazione posizionata", "other": "destinazioni posizionate" },
+        "unconfirmedLocation": "Una posizione segnata che non è stata ancora confermata."
+      }
+    },
     "home": {
       "tagline": "Scopri · Esplora · Conosci la Colombia",
       "pilotRegion": "Quindío · Colombia",
